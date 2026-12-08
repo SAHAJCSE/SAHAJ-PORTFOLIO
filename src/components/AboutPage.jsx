@@ -141,44 +141,38 @@ export default function AboutPage() {
             as="button"
             type="button"
             doodle="burst"
-            className="ph-card ph-card-hobbies"
             className="ph-folder-btn"
             onClick={() => setHobbiesOpen(true)}
-            aria-label="Open My Hobbies popup"
             aria-label="Open Hobbies folder"
           >
-            <span className="hobbies-btn-inner">
-              <Sparkles size={20} />
-              <strong>My Hobbies</strong>
-              <small>Click to explore</small>
-              {/* Sloped folder backplate + top-left tab */}
-              <svg
-                className="ph-folder-back"
-                viewBox="0 0 240 160"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 16 14 L 84 14 Q 95 14 102 24 L 112 36 L 224 36 Q 238 36 238 50 L 238 148 Q 238 158 228 158 L 12 158 Q 2 158 2 148 L 2 28 Q 2 14 16 14 Z"
-                  fill="#e4a41d"
-                />
-              </svg>
+            {/* Sloped folder backplate + top-left tab */}
+            <svg
+              className="ph-folder-back"
+              viewBox="0 0 240 160"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 16 14 L 84 14 Q 95 14 102 24 L 112 36 L 224 36 Q 238 36 238 50 L 238 148 Q 238 158 228 158 L 12 158 Q 2 158 2 148 L 2 28 Q 2 14 16 14 Z"
+                fill="#e4a41d"
+              />
+            </svg>
 
-              {/* Colorful paper peek inside the folder slot */}
-              <span className="ph-folder-papers" aria-hidden="true">
-                <i style={{ background: '#ff6898' }} />
-                <i style={{ background: '#48d195' }} />
-                <i style={{ background: '#64aeff' }} />
-              </span>
+            {/* Colorful paper peek inside the folder slot */}
+            <span className="ph-folder-papers" aria-hidden="true">
+              <i style={{ background: '#ff6898' }} />
+              <i style={{ background: '#48d195' }} />
+              <i style={{ background: '#64aeff' }} />
+            </span>
 
-              {/* Stitched folder front pocket */}
-              <span className="ph-folder-front">
-                <span className="ph-folder-stitch" aria-hidden="true" />
-                <span className="ph-folder-title">Hobbies</span>
-                <span className="ph-folder-sub">
-                  <Sparkles size={13} /> Click to open
-                </span>
+            {/* Stitched folder front pocket */}
+            <span className="ph-folder-front">
+              <span className="ph-folder-stitch" aria-hidden="true" />
+              <span className="ph-folder-title">Hobbies</span>
+              <span className="ph-folder-sub">
+                <Sparkles size={13} /> Click to open
               </span>
+            </span>
           </DoodleWrapper>
         </motion.div>
 

@@ -1,49 +1,49 @@
 export const ASSETS = {
-  logoFace: '/assets/sahaj-logo.jpg',
-  aboutPortrait: '/assets/sahaj-portrait.jpg',
+  logoFace: '/assets/brand/logo.jpg',
+  aboutPortrait: '/assets/about/portrait.jpg',
   navHighlights: {
-    work: '/assets/header-work-highlight-BEt-fIJ0.webp',
-    sidequests: '/assets/header-sidequests-highlight-C2-WqFhh.webp',
-    about: '/assets/header-about-highlight-OW182N5F.png',
+    work: '/assets/nav/work-highlight.webp',
+    sidequests: '/assets/nav/sidequests-highlight.webp',
+    about: '/assets/nav/about-highlight.png',
   },
   hero: {
-    underline: '/assets/underline--NMJ3xIc.svg',
-    glow: '/assets/glow-BG7Wm0WL.webp',
-    handleCap: '/assets/svg-3.svg',
+    underline: '/assets/hero/underline.svg',
+    glow: '/assets/hero/glow.webp',
+    handleCap: '/assets/hero/handle-cap.svg',
     cards: [
       {
         id: 'code',
         title: 'Building in Code',
         go: 'work',
-        webp: '/assets/card-building-code-DlIjbgOK.webp',
-        avif: '/assets/card-building-code-a3thJu_4.avif',
+        webp: '/assets/hero/card-building-code.webp',
+        avif: '/assets/hero/card-building-code.avif',
         doodle: 'burst',
       },
       {
         id: 'ai',
         title: 'Designing AI Products',
         go: 'work',
-        webp: '/assets/card-designing-DUxvKk9Z.webp',
-        avif: '/assets/card-designing-DfKjGJun.avif',
+        webp: '/assets/hero/card-designing.webp',
+        avif: '/assets/hero/card-designing.avif',
         doodle: 'burst',
       },
       {
         id: 'story',
         title: 'Storytelling + Play',
         go: 'sidequests',
-        webp: '/assets/card-storytelling-Dv4YAJCJ.webp',
-        avif: '/assets/card-storytelling-Bq-YTWuA.avif',
+        webp: '/assets/hero/card-storytelling.webp',
+        avif: '/assets/hero/card-storytelling.avif',
         doodle: 'burst',
       },
     ],
   },
   icons: {
-    tools: '/assets/work-tools-CLvGXJhU.svg',
-    tree: '/assets/work-tree-hqKc4b0T.svg',
+    tools: '/assets/work/icons/tools.svg',
+    tree: '/assets/work/icons/tree.svg',
   },
   footer: {
-    folder: '/assets/footer-folder-Bf0Vax0W.svg',
-    clip: '/assets/footer-clip-Ces4c4e_.webp',
+    folder: '/assets/footer/folder.svg',
+    clip: '/assets/footer/clip.webp',
   },
 };
 
@@ -53,8 +53,8 @@ export const WORK_ITEMS = [
     title: 'AI agent in the taskbar',
     meta: 'Product design & coding · 2026',
     type: 'video',
-    video: '/assets/work-system-tray-CNqeYjHy.webm',
-    poster: '/assets/work-boilerplate-KmmJ-X94.jpg',
+    video: '/assets/work/videos/system-tray.webm',
+    poster: '/assets/work/videos/poster-boilerplate.jpg',
     summary:
       'An ambient AI companion anchored directly in the desktop system tray — letting users summon context-aware actions, inspect live workflows, and hand off tasks without breaking focus.',
     highlights: [
@@ -69,7 +69,7 @@ export const WORK_ITEMS = [
     meta: 'System design · 2026',
     badge: 'READ CASE STUDY',
     type: 'image',
-    image: '/assets/asd1-Bnv0VO6t.webp',
+    image: '/assets/work/case-study-design-system/01-redline-spec.webp',
     summary:
       'Standardizing error, empty, and recovery states across desktop and web shells — turning fragmented legacy dialogs (like Error 1001) into a unified, accessible token-driven pattern library.',
     highlights: [
@@ -79,39 +79,39 @@ export const WORK_ITEMS = [
     ],
     gallery: [
       {
-        src: '/assets/asd1-Bnv0VO6t.webp',
+        src: '/assets/work/case-study-design-system/01-redline-spec.webp',
         caption: 'Redline spec: heading width, subheading wrap, and max button stack',
       },
       {
-        src: '/assets/shell2-A88JhGCa.webp',
+        src: '/assets/work/case-study-design-system/02-legacy-error-1001.webp',
         caption: 'Before: legacy Error 1001 stack trace dialog',
       },
       {
-        src: '/assets/page-DNIOH9CK.webp',
+        src: '/assets/work/case-study-design-system/03-network-recovery.webp',
         caption: 'After: calm network disconnection recovery state',
       },
       {
-        src: '/assets/shell1-B6xCULc2.webp',
+        src: '/assets/work/case-study-design-system/04-shell-reload.webp',
         caption: 'Shell reload fallback with unified 3D warning emblem',
       },
       {
-        src: '/assets/ffff1-BUWZA2fc.webp',
+        src: '/assets/work/case-study-design-system/05-account-discovery.webp',
         caption: 'Account discovery prompt with single primary CTA',
       },
       {
-        src: '/assets/ffff2-CbQoGy7b.webp',
+        src: '/assets/work/case-study-design-system/06-sidebar-offline.webp',
         caption: 'Compact sidebar shell state for offline recovery',
       },
       {
-        src: '/assets/ffff3-Z1JlxDmb.webp',
+        src: '/assets/work/case-study-design-system/07-spacing-rhythm.webp',
         caption: 'Consistent spacing rhythm across responsive window widths',
       },
       {
-        src: '/assets/asd3-BsZvSblN.webp',
+        src: '/assets/work/case-study-design-system/08-account-switcher.webp',
         caption: 'Minimal account switcher fallback',
       },
       {
-        src: '/assets/dasd1-orTixoSV.webp',
+        src: '/assets/work/case-study-design-system/09-app-load-error.webp',
         caption: 'Unified app-load error template in light shell',
       },
     ],
@@ -121,8 +121,8 @@ export const WORK_ITEMS = [
     title: 'Quick view shortcuts',
     meta: 'Interaction · 2025',
     type: 'video',
-    video: '/assets/work-researcher-high-blr4iCmv.webm',
-    poster: '/assets/work-boilerplate-KmmJ-X94.jpg',
+    video: '/assets/work/videos/researcher-high.webm',
+    poster: '/assets/work/videos/poster-boilerplate.jpg',
     summary:
       'High-craft interaction design for deep research workflows — surfacing citations, quick-peek summaries, and keyboard shortcuts inline so users stay in flow.',
     highlights: [
@@ -136,8 +136,8 @@ export const WORK_ITEMS = [
     title: 'Desktop home experience',
     meta: 'Product design · 2025',
     type: 'video',
-    video: '/assets/work-notifications-resized-DEbDrCMl.webm',
-    poster: '/assets/work-boilerplate-KmmJ-X94.jpg',
+    video: '/assets/work/videos/notifications.webm',
+    poster: '/assets/work/videos/poster-boilerplate.jpg',
     summary:
       'Your day, planned. A calm desktop home surface combining proactive notifications, upcoming reviews, and workspace context into a single coherent entry point.',
     highlights: [
