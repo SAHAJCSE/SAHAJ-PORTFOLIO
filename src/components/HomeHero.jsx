@@ -189,9 +189,7 @@ export default function HomeHero({
               { text: 'a', brAfter: false },
               {
                 chip: 'Product Builder',
-                cls: 'chip lime chip-work-hover',
-                doodle: 'circle',
-                highlight: ASSETS.navHighlights.work,
+                cls: 'chip lime chip-no-hover',
                 go: 'work',
                 brAfter: false,
               },
@@ -222,22 +220,20 @@ export default function HomeHero({
                   transition={wordTransition(idx)}
                 >
                   {item.chip ? (
-                    <DoodleWrapper
-                      as="span"
-                      className={item.cls}
-                      doodle={item.doodle}
-                      onClick={(e) => triggerNav(e, item.go)}
-                    >
-                      {item.highlight && (
-                        <img
-                          className="chip-work-highlight"
-                          src={item.highlight}
-                          alt=""
-                          aria-hidden="true"
-                        />
-                      )}
-                      {item.chip}
-                    </DoodleWrapper>
+                    item.doodle ? (
+                      <DoodleWrapper
+                        as="span"
+                        className={item.cls}
+                        doodle={item.doodle}
+                        onClick={(e) => triggerNav(e, item.go)}
+                      >
+                        {item.chip}
+                      </DoodleWrapper>
+                    ) : (
+                      <span className={item.cls} onClick={(e) => triggerNav(e, item.go)}>
+                        {item.chip}
+                      </span>
+                    )
                   ) : (
                     item.text
                   )}

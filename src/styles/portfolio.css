@@ -520,31 +520,12 @@ button {
   transform: rotate(-2.5deg) scale(1.05);
 }
 
-.chip.chip-work-hover {
-  z-index: 1;
+.chip.chip-no-hover {
+  transition: none;
 }
 
-.chip.chip-work-hover:hover {
+.chip.chip-no-hover:hover {
   transform: none;
-}
-
-.chip-work-highlight {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.85);
-  width: 118%;
-  height: 158%;
-  object-fit: fill;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
-  z-index: -1;
-}
-
-.chip.chip-work-hover:hover .chip-work-highlight {
-  opacity: 0.9;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 .lime {
