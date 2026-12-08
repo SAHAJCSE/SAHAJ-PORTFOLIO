@@ -1,13 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
   Pause,
   SkipBack,
   SkipForward,
-  Music,
+  MessageSquareQuote,
+  ListMusic,
+  Volume2,
+  VolumeX,
   Upload,
   ExternalLink,
   Disc3,
+  MoreHorizontal,
 } from 'lucide-react';
 import { FAVORITE_SONGS } from './hobbiesData';
 
@@ -35,68 +40,80 @@ function parseLrc(raw) {
 export default function MusicPlayerModal() {
   const audioRef = useRef(null);
   const fileInputRef = useRef(null);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [trackMeta, setTrackMeta] = useState({});
-  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [loadingPreviews, setLoadingPreviews] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [activeDrawer, setActiveDrawer] = useState(null); // 'lyrics' | 'queue' | null
   const [customLrc, setCustomLrc] = useState({});
   const [showLrcInput, setShowLrcInput] = useState(false);
   const [lrcDraft, setLrcDraft] = useState('');
+  const [isCompact, setIsCompact] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 600
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsCompact(window.innerWidth < 600);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Preload official iTunes previews & artwork for ALL favorite songs so cover-flow cards render real covers immediately
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingPreviews(true);
+
+    Promise.all(
+      FAVORITE_SONGS.map(async (item) => {
+        try {
+          const res = await fetch(
+            `https://itunes.apple.com/search?term=${encodeURIComponent(
+              item.itunesQuery
+            )}&entity=song&limit=5`
+          );
+          const data = await res.json();
+          const match = (data?.results || []).find((r) => r.previewUrl);
+          return [
+            item.id,
+            {
+              checked: true,
+              previewUrl: match?.previewUrl || '',
+              artworkUrl: match?.artworkUrl100
+                ? match.artworkUrl100.replace('100x100bb', '600x600bb')
+                : '',
+            },
+          ];
+        } catch {
+          return [item.id, { checked: true, previewUrl: '', artworkUrl: '' }];
+        }
+      })
+    ).then((entries) => {
+      if (cancelled) return;
+      setTrackMeta((prev) => {
+        const next = { ...prev };
+        for (const [id, info] of entries) {
+          next[id] = { ...(next[id] || {}), ...info };
+        }
+        return next;
+      });
+      setLoadingPreviews(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const song = FAVORITE_SONGS[activeIndex];
   const meta = trackMeta[song.id] || {};
   const audioSrc = meta.localUrl || meta.previewUrl || '';
   const artworkUrl = meta.artworkUrl || '';
   const syncedLines = customLrc[song.id] || [];
-
-  // Look up real legally available 30s preview & artwork via Apple iTunes Search API
-  useEffect(() => {
-    let cancelled = false;
-    if (meta.checked) return undefined;
-
-    setLoadingPreview(true);
-    setErrorMsg('');
-
-    fetch(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(
-        song.itunesQuery
-      )}&entity=song&limit=5`
-    )
-      .then((res) => res.json())
-      .then((data) => {
-        if (cancelled) return;
-        const match = (data?.results || []).find((r) => r.previewUrl);
-        setTrackMeta((prev) => ({
-          ...prev,
-          [song.id]: {
-            ...(prev[song.id] || {}),
-            checked: true,
-            previewUrl: match?.previewUrl || '',
-            artworkUrl: match?.artworkUrl100
-              ? match.artworkUrl100.replace('100x100bb', '300x300bb')
-              : '',
-            officialTrackUrl: match?.trackViewUrl || '',
-          },
-        }));
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setTrackMeta((prev) => ({
-          ...prev,
-          [song.id]: { ...(prev[song.id] || {}), checked: true },
-        }));
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingPreview(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [song.id, song.itunesQuery, meta.checked]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -109,10 +126,17 @@ export default function MusicPlayerModal() {
     setErrorMsg('');
   }, [activeIndex, audioSrc]);
 
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = muted;
+    }
+  }, [muted]);
+
   const togglePlay = async () => {
     const audio = audioRef.current;
     if (!audio || !audioSrc) {
-      setErrorMsg('No preview loaded yet — upload an audio file or open on Spotify / YouTube Music.');
+      setErrorMsg('No preview audio found — tap the Queue icon to upload your audio or open Spotify.');
+      setActiveDrawer('queue');
       return;
     }
     try {
@@ -126,7 +150,7 @@ export default function MusicPlayerModal() {
       }
     } catch {
       setPlaying(false);
-      setErrorMsg('Could not play this audio source. Try loading a local audio file or opening Spotify.');
+      setErrorMsg('Playback blocked or unavailable — load your own audio or open Spotify / YT Music.');
     }
   };
 
@@ -171,8 +195,14 @@ export default function MusicPlayerModal() {
     if (currentTime >= syncedLines[i].time) activeLyricIdx = i;
   }
 
+  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const stageBg =
+    activeIndex === 0
+      ? 'radial-gradient(circle at 50% 35%, #d68516 0%, #8f4e08 55%, #492504 100%)'
+      : 'radial-gradient(circle at 50% 35%, #be496e 0%, #6f223e 55%, #310e1d 100%)';
+
   return (
-    <div className="hobby-detail-body music-studio">
+    <div className="hobby-detail-body">
       <audio
         ref={audioRef}
         src={audioSrc || undefined}
@@ -181,175 +211,289 @@ export default function MusicPlayerModal() {
         onEnded={() => setPlaying(false)}
       />
 
-      <div className="music-playlist-tabs" role="tablist" aria-label="Favorite songs">
-        {FAVORITE_SONGS.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={idx === activeIndex}
-            className={`music-tab ${idx === activeIndex ? 'active' : ''}`}
-            onClick={() => setActiveIndex(idx)}
-          >
-            <Music size={14} />
-            <span>{item.title}</span>
-          </button>
-        ))}
-      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="audio/*"
+        hidden
+        onChange={handleLocalFile}
+      />
 
-      <div className="music-player-card">
-        <div className="music-main-row">
-          <div className="music-cover" style={{ background: song.coverTint }}>
-            {artworkUrl ? (
-              <img src={artworkUrl} alt={`${song.title} album cover`} />
-            ) : (
-              <Disc3 size={42} className={playing ? 'music-spin' : ''} color="#ffffff" />
-            )}
-          </div>
+      <div className="cf-music-stage" style={{ background: stageBg }}>
+        {/* 3D COVER-FLOW CAROUSEL */}
+        <div className="cf-carousel">
+          {FAVORITE_SONGS.map((item, idx) => {
+            const offset = idx - activeIndex;
+            const isCenter = offset === 0;
+            const itemMeta = trackMeta[item.id] || {};
+            const xOffset = offset * (isCompact ? 98 : 138);
 
-          <div className="music-info">
-            <div className="music-album">{song.album}</div>
-            <h4 className="music-song-title">{song.title}</h4>
-            <div className="music-artist">{song.artist}</div>
-            <p className="music-mood">{song.moodNote}</p>
-            <div className="music-source-tag">
-              {meta.localUrl
-                ? `Playing local file: ${meta.localName}`
-                : audioSrc
-                  ? '30s Official Preview Ready'
-                  : loadingPreview
-                    ? 'Checking preview...'
-                    : 'Preview unavailable — upload audio or open link'}
-            </div>
-          </div>
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                className={`cf-card ${isCenter ? 'is-active' : ''}`}
+                style={{ zIndex: isCenter ? 10 : 4 }}
+                initial={false}
+                animate={{
+                  x: xOffset,
+                  scale: isCenter ? 1 : 0.84,
+                  rotateY: isCenter ? 0 : offset * -14,
+                  opacity: isCenter ? 1 : 0.86,
+                }}
+                transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                whileHover={{
+                  scale: isCenter ? 1.02 : 0.89,
+                  y: isCenter ? -3 : -2,
+                }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  if (!isCenter) setActiveIndex(idx);
+                  else togglePlay();
+                }}
+                drag={isCenter ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.25}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -45) handleNext();
+                  else if (info.offset.x > 45) handlePrev();
+                }}
+                aria-label={`${item.title} by ${item.artist}`}
+              >
+                <div className="cf-card-art" style={{ background: item.coverTint }}>
+                  {itemMeta.artworkUrl ? (
+                    <img src={itemMeta.artworkUrl} alt={`${item.title} cover`} draggable={false} />
+                  ) : (
+                    <Disc3
+                      size={54}
+                      className={isCenter && playing ? 'music-spin' : ''}
+                      color="#ffffff"
+                    />
+                  )}
+                </div>
+
+                <div className="cf-card-glass-meta">
+                  <div className="cf-card-title">{item.title}</div>
+                  <div className="cf-card-artist">{item.artist}</div>
+                </div>
+              </motion.button>
+            );
+          })}
         </div>
 
-        <div className="music-progress-wrap">
-          <span className="music-time">{formatTime(currentTime)}</span>
-          <input
-            type="range"
-            className="music-seek"
-            min="0"
-            max={duration || 0}
-            step="0.1"
-            value={currentTime}
-            onChange={handleSeek}
-            disabled={!duration}
-            aria-label="Seek audio position"
-          />
-          <span className="music-time">{formatTime(duration)}</span>
-        </div>
+        {/* EXPANDABLE GLASS DRAWER FOR LYRICS / QUEUE & LINKS */}
+        <AnimatePresence>
+          {activeDrawer && (
+            <motion.div
+              className="cf-glass-drawer"
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ duration: 0.22 }}
+            >
+              {activeDrawer === 'lyrics' ? (
+                <div>
+                  <div className="cf-drawer-head">
+                    <span>Synchronized Lyrics · {song.title}</span>
+                    <button
+                      type="button"
+                      className="cf-drawer-chip"
+                      onClick={() => setShowLrcInput((v) => !v)}
+                    >
+                      {showLrcInput ? 'Cancel' : syncedLines.length ? 'Edit .lrc' : '+ Add .lrc'}
+                    </button>
+                  </div>
 
-        <div className="music-controls">
-          <button
-            type="button"
-            className="music-ctrl-btn"
-            onClick={handlePrev}
-            aria-label="Previous song"
-          >
-            <SkipBack size={17} />
-          </button>
+                  {showLrcInput ? (
+                    <div className="cf-lrc-editor">
+                      <textarea
+                        rows={3}
+                        value={lrcDraft}
+                        onChange={(e) => setLrcDraft(e.target.value)}
+                        placeholder="[00:05.00] First line&#10;[00:10.50] Second line..."
+                      />
+                      <button type="button" className="cf-drawer-chip" onClick={saveCustomLrc}>
+                        Save Sync
+                      </button>
+                    </div>
+                  ) : syncedLines.length > 0 ? (
+                    <div className="cf-lyrics-lines">
+                      {syncedLines.map((line, i) => (
+                        <p
+                          key={`${line.time}-${i}`}
+                          className={`cf-lyric-line ${i === activeLyricIdx ? 'active' : ''}`}
+                        >
+                          {line.text}
+                        </p>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="cf-drawer-note">
+                      Full copyrighted lyrics are available on{' '}
+                      <a href={song.spotifyUrl} target="_blank" rel="noopener noreferrer">
+                        Spotify
+                      </a>{' '}
+                      or{' '}
+                      <a href={song.youtubeUrl} target="_blank" rel="noopener noreferrer">
+                        YouTube Music
+                      </a>
+                      , or paste custom <code>.lrc</code> lines above to sync live!
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <div className="cf-drawer-head">
+                    <span>Tracks &amp; Sources</span>
+                    <span className="cf-source-status">
+                      {meta.localUrl
+                        ? `Local: ${meta.localName}`
+                        : audioSrc
+                          ? '30s Preview Loaded'
+                          : loadingPreviews
+                            ? 'Loading preview...'
+                            : 'Load audio or open link'}
+                    </span>
+                  </div>
 
-          <button
-            type="button"
-            className="music-play-btn"
-            style={{ backgroundColor: song.accent }}
-            onClick={togglePlay}
-            aria-label={playing ? 'Pause' : 'Play'}
-          >
-            {playing ? <Pause size={19} /> : <Play size={19} />}
-          </button>
+                  <div className="cf-drawer-actions">
+                    <button
+                      type="button"
+                      className="cf-drawer-chip"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <Upload size={13} /> Upload Audio
+                    </button>
+                    <a
+                      href={song.spotifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cf-drawer-chip"
+                    >
+                      Spotify <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href={song.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cf-drawer-chip"
+                    >
+                      YT Music <ExternalLink size={12} />
+                    </a>
+                  </div>
 
-          <button
-            type="button"
-            className="music-ctrl-btn"
-            onClick={handleNext}
-            aria-label="Next song"
-          >
-            <SkipForward size={17} />
-          </button>
+                  {errorMsg && <div className="cf-drawer-error">{errorMsg}</div>}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-          <div className="music-links">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="audio/*"
-              hidden
-              onChange={handleLocalFile}
-            />
+        {/* LIQUID-GLASS FLOATING BOTTOM PLAYER DOCK */}
+        <div className="cf-dock">
+          <div className="cf-dock-transport">
             <button
               type="button"
-              className="music-chip-btn"
-              onClick={() => fileInputRef.current?.click()}
+              className="cf-icon-btn"
+              onClick={handlePrev}
+              aria-label="Previous song"
             >
-              <Upload size={13} />
-              <span>Your Audio</span>
+              <SkipBack size={18} fill="currentColor" />
             </button>
-            <a
-              href={song.spotifyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="music-chip-btn"
+            <button
+              type="button"
+              className="cf-icon-btn cf-play-trigger"
+              onClick={togglePlay}
+              aria-label={playing ? 'Pause' : 'Play'}
             >
-              <span>Spotify</span>
-              <ExternalLink size={12} />
-            </a>
-            <a
-              href={song.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="music-chip-btn"
+              {playing ? <Pause size={21} fill="currentColor" /> : <Play size={21} fill="currentColor" />}
+            </button>
+            <button
+              type="button"
+              className="cf-icon-btn"
+              onClick={handleNext}
+              aria-label="Next song"
             >
-              <span>YT Music</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
-        </div>
-
-        {errorMsg && <div className="music-notice">{errorMsg}</div>}
-      </div>
-
-      <div className="music-lyrics-box">
-        <div className="music-lyrics-head">
-          <span>Synchronized Lyrics</span>
-          <button
-            type="button"
-            className="music-lrc-toggle"
-            onClick={() => setShowLrcInput((v) => !v)}
-          >
-            {showLrcInput ? 'Cancel' : syncedLines.length ? 'Edit .lrc' : '+ Add .lrc lines'}
-          </button>
-        </div>
-
-        {showLrcInput ? (
-          <div className="music-lrc-editor">
-            <textarea
-              rows={4}
-              value={lrcDraft}
-              onChange={(e) => setLrcDraft(e.target.value)}
-              placeholder="[00:05.00] First line of lyrics&#10;[00:10.50] Second line..."
-            />
-            <button type="button" className="music-save-lrc" onClick={saveCustomLrc}>
-              Sync Lyrics
+              <SkipForward size={18} fill="currentColor" />
             </button>
           </div>
-        ) : syncedLines.length > 0 ? (
-          <div className="music-lyrics-lines">
-            {syncedLines.map((line, i) => (
-              <p
-                key={`${line.time}-${i}`}
-                className={`music-lyric-line ${i === activeLyricIdx ? 'active' : ''}`}
+
+          <div className="cf-now-pill">
+            <div className="cf-mini-art" style={{ background: song.coverTint }}>
+              {artworkUrl ? (
+                <img src={artworkUrl} alt="" />
+              ) : (
+                <Disc3 size={16} color="#fff" />
+              )}
+            </div>
+
+            <div className="cf-now-meta">
+              <div className="cf-now-title">{song.title}</div>
+              <div className="cf-now-artist">{song.artist}</div>
+            </div>
+
+            <div className="cf-now-right">
+              <span className="cf-mini-time">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
+              <button
+                type="button"
+                className="cf-mini-more"
+                onClick={() => setActiveDrawer((d) => (d === 'queue' ? null : 'queue'))}
+                aria-label="Track sources and audio upload"
+                title="Upload audio or open links"
               >
-                {line.text}
-              </p>
-            ))}
+                <MoreHorizontal size={15} />
+              </button>
+            </div>
+
+            {/* Thin progress track + invisible interactive range slider inside mini pill */}
+            <div className="cf-mini-progress-track">
+              <div className="cf-mini-progress-fill" style={{ width: `${progressPct}%` }} />
+            </div>
+            <input
+              type="range"
+              className="cf-mini-seek"
+              min="0"
+              max={duration || 0}
+              step="0.1"
+              value={currentTime}
+              onChange={handleSeek}
+              disabled={!duration}
+              aria-label="Seek track timeline"
+            />
           </div>
-        ) : (
-          <p className="music-lyrics-empty">
-            No synchronized lyrics bundled cleanly for this track. Play the preview or load your own
-            audio + optional <code>.lrc</code> timestamps, or view full lyrics on Spotify / YouTube Music.
-          </p>
-        )}
+
+          <div className="cf-dock-tools">
+            <button
+              type="button"
+              className={`cf-icon-btn ${activeDrawer === 'lyrics' ? 'active' : ''}`}
+              onClick={() => setActiveDrawer((d) => (d === 'lyrics' ? null : 'lyrics'))}
+              aria-label="Toggle lyrics"
+              title="Lyrics"
+            >
+              <MessageSquareQuote size={17} />
+            </button>
+            <button
+              type="button"
+              className={`cf-icon-btn ${activeDrawer === 'queue' ? 'active' : ''}`}
+              onClick={() => setActiveDrawer((d) => (d === 'queue' ? null : 'queue'))}
+              aria-label="Toggle sources and upload"
+              title="Audio & Links"
+            >
+              <ListMusic size={17} />
+            </button>
+            <button
+              type="button"
+              className={`cf-icon-btn ${muted ? 'active' : ''}`}
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+              title={muted ? 'Unmute' : 'Mute'}
+            >
+              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

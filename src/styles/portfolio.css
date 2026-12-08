@@ -2030,267 +2030,348 @@ body.paused .dot {
   color: #78350f;
 }
 
-/* MUSIC PLAYER (Smooth soft glass/card surfaces) */
-.music-playlist-tabs {
+/* COVER-FLOW LIQUID-GLASS MUSIC PLAYER */
+.cf-music-stage {
+  position: relative;
+  border-radius: 22px;
+  padding: 26px 18px 18px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(15, 17, 21, 0.22);
+  transition: background 0.55s ease;
+}
+
+.cf-carousel {
+  position: relative;
+  width: 100%;
+  height: 256px;
+  display: grid;
+  place-items: center;
+  perspective: 1000px;
+}
+
+.cf-card {
+  position: absolute;
+  width: 214px;
+  height: 248px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: #14161a;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cf-card-art {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cf-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.cf-card-glass-meta {
+  padding: 10px 14px 12px;
+  background: rgba(20, 22, 28, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cf-card-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-card-artist {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-glass-drawer {
+  width: min(560px, 100%);
+  border-radius: 16px;
+  padding: 12px 15px;
+  background: rgba(15, 17, 22, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.cf-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.cf-source-status {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.cf-drawer-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.music-tab {
+.cf-drawer-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 15px;
+  gap: 5px;
+  padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(31, 35, 40, 0.1);
-  background: rgba(255, 255, 255, 0.85);
-  color: #1f2328;
-  font-family: var(--display);
-  font-size: 0.84rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(15, 17, 21, 0.05);
-  transition: background-color 0.2s ease, transform 0.16s ease;
+  transition: background-color 0.2s ease;
 }
 
-.music-tab.active {
-  background: #a7f3d0;
-  border-color: rgba(16, 185, 129, 0.3);
+.cf-drawer-chip:hover {
+  background: rgba(255, 255, 255, 0.26);
 }
 
-.music-player-card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(31, 35, 40, 0.08);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 12px 32px rgba(15, 17, 21, 0.07);
+.cf-drawer-note {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.45;
+}
+
+.cf-drawer-note a {
+  color: #fde68a;
+}
+
+.cf-drawer-error {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: #fde68a;
+}
+
+.cf-lrc-editor {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
-.music-main-row {
+.cf-lrc-editor textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  padding: 8px;
+  font-family: monospace;
+  font-size: 0.78rem;
+}
+
+.cf-lyrics-lines {
+  max-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cf-lyric-line {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.56);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.cf-lyric-line.active {
+  color: #ffffff;
+  font-weight: 700;
+  transform: translateX(4px);
+}
+
+/* FLOATING LIQUID-GLASS BOTTOM DOCK */
+.cf-dock {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
-.music-cover {
-  width: 92px;
-  height: 92px;
-  border-radius: 16px;
+.cf-dock-transport,
+.cf-dock-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.cf-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: background-color 0.2s ease, transform 0.16s ease, opacity 0.2s ease;
+}
+
+.cf-icon-btn:hover,
+.cf-icon-btn.active {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.06);
+}
+
+.cf-now-pill {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 8px;
+  border-radius: 14px;
+  background: rgba(12, 14, 18, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.cf-mini-art {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
   overflow: hidden;
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: 0 10px 22px rgba(15, 17, 21, 0.14);
 }
 
-.music-cover img {
+.cf-mini-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.music-spin {
-  animation: tileSpin 5s linear infinite;
-}
-
-.music-info {
-  min-width: 0;
-}
-
-.music-album {
-  font-family: var(--display);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #6f7e90;
-}
-
-.music-song-title {
-  font-family: var(--display);
-  font-size: 1.35rem;
-  line-height: 1.15;
-  margin: 2px 0;
-}
-
-.music-artist {
-  font-size: 0.86rem;
-  color: #4c5662;
-  font-weight: 600;
-}
-
-.music-mood {
-  font-size: 0.82rem;
-  color: #4c5662;
-  margin-top: 5px;
-}
-
-.music-source-tag {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 0.72rem;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
-}
-
-.music-progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.music-time {
-  font-family: monospace;
-  font-size: 0.78rem;
-  color: #4c5662;
-  min-width: 36px;
-}
-
-.music-seek {
+.cf-now-meta {
   flex: 1;
-  accent-color: #1f2328;
-  cursor: pointer;
+  min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-.music-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.cf-now-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.music-ctrl-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(31, 35, 40, 0.12);
-  background: #ffffff;
-  color: #1f2328;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+.cf-now-artist {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.music-ctrl-btn:hover {
-  background: #f1f5f9;
-}
-
-.music-play-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 0;
-  color: #1f2328;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 0 8px 18px rgba(15, 17, 21, 0.14);
-}
-
-.music-links {
-  margin-left: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.music-chip-btn {
+.cf-now-right {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(31, 35, 40, 0.1);
-  background: #f8fafc;
-  color: #1f2328;
-  text-decoration: none;
-  font-family: var(--display);
-  font-size: 0.75rem;
-  cursor: pointer;
+  gap: 4px;
+  position: relative;
+  z-index: 2;
 }
 
-.music-notice {
-  font-size: 0.8rem;
-  color: #92400e;
-  background: #fef3c7;
-  padding: 8px 11px;
-  border-radius: 10px;
-}
-
-.music-lyrics-box {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(31, 35, 40, 0.08);
-  border-radius: 18px;
-  padding: 14px 16px;
-  box-shadow: 0 8px 24px rgba(15, 17, 21, 0.05);
-}
-
-.music-lyrics-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--display);
-  font-size: 0.88rem;
-  margin-bottom: 8px;
-}
-
-.music-lrc-toggle,
-.music-save-lrc {
-  border: 1px solid rgba(31, 35, 40, 0.1);
-  background: #fef9c3;
-  color: #1f2328;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-family: var(--display);
-  font-size: 0.74rem;
-  cursor: pointer;
-}
-
-.music-lrc-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.music-lrc-editor textarea {
-  width: 100%;
-  border: 1px solid rgba(31, 35, 40, 0.15);
-  border-radius: 10px;
-  padding: 8px 10px;
+.cf-mini-time {
   font-family: monospace;
-  font-size: 0.8rem;
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.65);
 }
 
-.music-lyrics-lines {
-  max-height: 150px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.cf-mini-more {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  cursor: pointer;
 }
 
-.music-lyric-line {
-  font-size: 0.88rem;
-  color: #6f7e90;
-  transition: color 0.2s ease, transform 0.2s ease;
+.cf-mini-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.music-lyric-line.active {
-  color: #1f2328;
-  font-weight: 700;
-  transform: translateX(4px);
+.cf-mini-progress-fill {
+  height: 100%;
+  background: #ffffff;
+  transition: width 0.1s linear;
 }
 
-.music-lyrics-empty {
-  font-size: 0.83rem;
-  color: #4c5662;
-  line-height: 1.45;
+.cf-mini-seek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.music-spin {
+  animation: tileSpin 5s linear infinite;
 }
 
 /* PHILOSOPHY (Only 3 highlighter marker names in minimal list format) */
@@ -2405,13 +2486,31 @@ body.paused .dot {
 }
 
 @media (max-width: 640px) {
-  .music-main-row {
-    flex-direction: column;
-    align-items: flex-start;
+  .cf-music-stage {
+    padding: 18px 10px 14px;
   }
 
-  .music-links {
-    margin-left: 0;
+  .cf-carousel {
+    height: 214px;
+  }
+
+  .cf-card {
+    width: 168px;
+    height: 198px;
+    border-radius: 18px;
+  }
+
+  .cf-dock {
+    border-radius: 22px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .cf-now-pill {
+    order: -1;
+    flex: 1 1 100%;
+    max-width: 100%;
   }
 
   .scatter-canvas,
