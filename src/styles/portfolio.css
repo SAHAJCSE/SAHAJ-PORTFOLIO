@@ -391,7 +391,41 @@ button {
   border-color: #f0f0f0;
 }
 
+.mobile-bubble-nav {
+  display: none;
+}
+
+.bubble-logo-round {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bubble-brand-name {
+  font-family: var(--display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.bubble-action-btn.active {
+  box-shadow: 0 0 0 2px #e87a2e, 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
 @media (max-width: 768px) {
+  .top-nav {
+    display: none;
+  }
+
+  .mobile-bubble-nav {
+    display: block;
+  }
+
+  .frame {
+    padding-top: calc(74px + env(safe-area-inset-top, 0px));
+  }
+
   .links {
     display: none;
   }

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sun, Moon, Menu, X, Home, Briefcase, Compass, User, Mail, Sparkles } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Sun, Moon, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
+import BubbleMenu from './BubbleMenu';
 
 const NAV_ITEMS = [
   { id: 'work', label: 'Work', doodle: 'circle', highlight: ASSETS.navHighlights.work },
@@ -10,53 +10,21 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About', doodle: 'underline', highlight: ASSETS.navHighlights.about },
 ];
 
-const MOBILE_LINKS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'work', label: 'Work', icon: Briefcase },
-  { id: 'sidequests', label: 'Sidequests', icon: Compass },
-  { id: 'about', label: 'About Me', icon: User },
-  { id: 'contact', label: 'Contact', icon: Mail, isScroll: true },
-];
-
 export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, aiOpen, onToggleAI }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [currentPage]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setMobileOpen(false);
-    };
-    const onResize = () => {
-      if (window.innerWidth > 768) setMobileOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onResize);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [mobileOpen]);
-
   const handleNavClick = (e, page) => {
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top + rect.height / 2;
-    setMobileOpen(false);
     onNavigate(page, x, y);
   };
 
   const handleContactClick = (e) => {
     e.preventDefault();
-    setMobileOpen(false);
     setTimeout(() => {
       const target = document.getElementById('contact') || document.querySelector('footer');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    }, 180);
   };
 
   const handleThemeClick = (e) => {
@@ -68,8 +36,60 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
 
   const isDark = theme === 'dark';
 
+  const mobileBubbleItems = useMemo(
+    () => [
+      {
+        id: 'home',
+        label: 'home',
+        href: '#home',
+        ariaLabel: 'Home',
+        active: currentPage === 'home',
+        rotation: -8,
+        hoverStyles: { bgColor: '#3b82f6', textColor: '#ffffff' },
+      },
+      {
+        id: 'work',
+        label: 'work',
+        href: '#work',
+        ariaLabel: 'Work',
+        active: currentPage === 'work',
+        rotation: 8,
+        hoverStyles: { bgColor: '#10b981', textColor: '#ffffff' },
+      },
+      {
+        id: 'sidequests',
+        label: 'sidequests',
+        href: '#sidequests',
+        ariaLabel: 'Sidequests',
+        active: currentPage === 'sidequests',
+        rotation: -6,
+        hoverStyles: { bgColor: '#f59e0b', textColor: '#ffffff' },
+      },
+      {
+        id: 'about',
+        label: 'about',
+        href: '#about',
+        ariaLabel: 'About Me',
+        active: currentPage === 'about',
+        rotation: 8,
+        hoverStyles: { bgColor: '#ef4444', textColor: '#ffffff' },
+      },
+      {
+        id: 'contact',
+        label: 'contact',
+        href: '#contact',
+        ariaLabel: 'Contact',
+        isScroll: true,
+        rotation: -8,
+        hoverStyles: { bgColor: '#8b5cf6', textColor: '#ffffff' },
+      },
+    ],
+    [currentPage]
+  );
+
   return (
     <>
+      {/* Desktop Navbar */}
       <nav className="top-nav">
         <button
           type="button"
@@ -103,10 +123,7 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
           <button
             type="button"
             className={`sai-nav-btn ${aiOpen ? 'on' : ''}`}
-            onClick={() => {
-              setMobileOpen(false);
-              onToggleAI();
-            }}
+            onClick={onToggleAI}
             aria-expanded={aiOpen}
             aria-label="Open S-AI assistant sidebar"
             title="Ask Sahaj (S-AI)"
@@ -130,99 +147,64 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
             {isDark ? <Sun size={15} /> : <Moon size={15} />}
             <span className="theme-label">{isDark ? 'White Mode' : 'Dark Mode'}</span>
           </button>
-
-          <button
-            type="button"
-            className={`hamburger-btn ${mobileOpen ? 'open' : ''}`}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
         </div>
       </nav>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              className="mobile-menu-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-            <motion.div
-              id="mobile-nav-drawer"
-              className="mobile-menu-drawer"
-              role="dialog"
-              aria-label="Mobile navigation"
-              initial={{ opacity: 0, y: -14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            >
-              <div className="mobile-menu-list">
-                {MOBILE_LINKS.map((item, idx) => {
-                  const Icon = item.icon;
-                  const isActive = !item.isScroll && currentPage === item.id;
-                  return (
-                    <motion.a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className={`mobile-nav-item ${isActive ? 'active' : ''}`}
-                      onClick={(e) =>
-                        item.isScroll ? handleContactClick(e) : handleNavClick(e, item.id)
-                      }
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, delay: idx * 0.035 }}
-                    >
-                      <span className="mobile-nav-left">
-                        <Icon size={17} strokeWidth={1.9} />
-                        <span>{item.label}</span>
-                      </span>
-                      <span className="mobile-nav-arrow" aria-hidden="true">
-                        {isActive ? 'Active' : '→'}
-                      </span>
-                    </motion.a>
-                  );
-                })}
-              </div>
-
-              <div className="mobile-menu-actions">
-                <button
-                  type="button"
-                  className="mobile-action-btn primary"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onToggleAI();
-                  }}
-                >
-                  <Sparkles size={15} />
-                  <span>Ask Sahaj (S-AI)</span>
-                </button>
-                <button
-                  type="button"
-                  className="mobile-action-btn"
-                  onClick={(e) => {
-                    setMobileOpen(false);
-                    handleThemeClick(e);
-                  }}
-                >
-                  {isDark ? <Sun size={15} /> : <Moon size={15} />}
-                  <span>{isDark ? 'White Mode' : 'Dark Mode'}</span>
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Phone BubbleMenu Navbar (React Bits + GSAP) */}
+      <div className="mobile-bubble-nav">
+        <BubbleMenu
+          logo={
+            <>
+              <img src={ASSETS.logoFace} alt="Sahaj" className="bubble-logo bubble-logo-round" />
+              <span className="bubble-brand-name">Sahaj</span>
+            </>
+          }
+          onLogoClick={(e) => handleNavClick(e, 'home')}
+          items={mobileBubbleItems}
+          onItemClick={(item, e) => {
+            if (item.isScroll) handleContactClick(e);
+            else handleNavClick(e, item.id);
+          }}
+          rightControls={
+            <>
+              <button
+                type="button"
+                className={`bubble bubble-action-btn ${aiOpen ? 'active' : ''}`}
+                onClick={onToggleAI}
+                aria-expanded={aiOpen}
+                aria-label="Open S-AI assistant"
+                title="Ask Sahaj (S-AI)"
+                style={{
+                  background: isDark ? '#1c1f24' : '#ffffff',
+                  color: isDark ? '#f0f0f0' : '#111111',
+                }}
+              >
+                <Sparkles size={16} color="#e87a2e" />
+              </button>
+              <button
+                type="button"
+                className="bubble bubble-action-btn"
+                onClick={handleThemeClick}
+                aria-label={isDark ? 'Switch to white mode' : 'Switch to dark mode'}
+                title={isDark ? 'White Mode' : 'Dark Mode'}
+                style={{
+                  background: isDark ? '#1c1f24' : '#ffffff',
+                  color: isDark ? '#f0f0f0' : '#111111',
+                }}
+              >
+                {isDark ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+            </>
+          }
+          menuAriaLabel="Toggle navigation"
+          menuBg={isDark ? '#1c1f24' : '#ffffff'}
+          menuContentColor={isDark ? '#f0f0f0' : '#111111'}
+          useFixedPosition={true}
+          animationEase="back.out(1.5)"
+          animationDuration={0.5}
+          staggerDelay={0.12}
+        />
+      </div>
     </>
   );
 }
-
