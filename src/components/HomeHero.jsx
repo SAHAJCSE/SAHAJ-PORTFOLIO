@@ -1,0 +1,542 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { Pause, Play } from 'lucide-react';
+import { ASSETS } from '../data/portfolioData';
+import DoodleWrapper from './DoodleWrapper';
+
+const DOT_COLORS = ['#3b6df0', '#ff4b3a', '#d4f03a'];
+
+function useViewportWidth() {
+  const [width, setWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1024
+  );
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return width;
+}
+
+function IsoBoxDefs({ prefix }) {
+  return (
+    <defs>
+      <filter id={`${prefix}-riso-grain`} x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.82"
+          numOctaves="3"
+          seed="7"
+          result="noise"
+        />
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
+        <feComponentTransfer in="mono" result="grain">
+          <feFuncA type="linear" slope="0.16" />
+        </feComponentTransfer>
+        <feBlend in="SourceGraphic" in2="grain" mode="overlay" result="blended" />
+        <feComposite in="blended" in2="SourceAlpha" operator="in" />
+      </filter>
+
+      <linearGradient id={`${prefix}-interior`} x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stopColor="#040d3a" />
+        <stop offset="70%" stopColor="#091d78" />
+        <stop offset="100%" stopColor="#1238c4" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-wall-left`} x1="0.8" y1="0.1" x2="0.1" y2="1">
+        <stop offset="0%" stopColor="#0f34c9" />
+        <stop offset="52%" stopColor="#1d56e8" />
+        <stop offset="86%" stopColor="#7ad1eb" />
+        <stop offset="100%" stopColor="#d4f1fa" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-wall-right`} x1="0.15" y1="0.1" x2="0.9" y2="1">
+        <stop offset="0%" stopColor="#0a27a8" />
+        <stop offset="56%" stopColor="#1744d6" />
+        <stop offset="88%" stopColor="#72cae8" />
+        <stop offset="100%" stopColor="#cceefa" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-flap-back-l`} x1="0.5" y1="1" x2="0.1" y2="0">
+        <stop offset="0%" stopColor="#0f34c9" />
+        <stop offset="65%" stopColor="#2668ea" />
+        <stop offset="100%" stopColor="#8edbf2" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-flap-back-r`} x1="0.5" y1="1" x2="0.9" y2="0">
+        <stop offset="0%" stopColor="#0b28ab" />
+        <stop offset="70%" stopColor="#1c50dc" />
+        <stop offset="100%" stopColor="#5ab6e2" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-flap-front-l`} x1="0.7" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#1544d8" />
+        <stop offset="75%" stopColor="#296ee9" />
+        <stop offset="100%" stopColor="#7fd5ef" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-flap-front-r`} x1="0.2" y1="1" x2="1" y2="0">
+        <stop offset="0%" stopColor="#0c2cb0" />
+        <stop offset="72%" stopColor="#1a4fd6" />
+        <stop offset="100%" stopColor="#5cc0e6" />
+      </linearGradient>
+
+      <linearGradient id={`${prefix}-label`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#eef6fc" />
+        <stop offset="65%" stopColor="#d8eaf8" />
+        <stop offset="100%" stopColor="#9ec8ea" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+export default function HomeHero({
+  onNavigate,
+  paused,
+  onTogglePause,
+  introDone = true,
+  hasUnboxed,
+  onUnboxComplete,
+}) {
+  const [unboxed, setUnboxed] = useState(hasUnboxed);
+  const vw = useViewportWidth();
+  const isCompact = vw < 640;
+
+  useEffect(() => {
+    if (hasUnboxed) {
+      setUnboxed(true);
+      return;
+    }
+    if (!introDone) return;
+    const startTimer = setTimeout(() => setUnboxed(true), 180);
+    const doneTimer = setTimeout(() => onUnboxComplete?.(), 1700);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(doneTimer);
+    };
+  }, [introDone, hasUnboxed, onUnboxComplete]);
+
+  const dots = useMemo(
+    () =>
+      Array.from({ length: 18 }, (_, i) => ({
+        id: i,
+        left: `${(i * 5.3 + (i % 3) * 2.1) % 95}%`,
+        top: `${36 + ((i * 11) % 52)}%`,
+        size: 9 + (i % 4) * 2.5,
+        color: DOT_COLORS[i % 3],
+        delay: `${-((i * 0.7) % 6)}s`,
+      })),
+    []
+  );
+
+  const cardTargets = useMemo(() => {
+    const spreadX = vw < 480 ? Math.min(96, vw * 0.255) : isCompact ? Math.min(118, vw * 0.26) : 214;
+    const baseY = vw < 480 ? -136 : isCompact ? -148 : -184;
+    return [
+      { x: -spreadX, y: baseY, rotate: -3.5, delay: 0.44, zIndex: 3 },
+      { x: 0, y: vw < 480 ? -104 : isCompact ? -114 : -140, rotate: 0, delay: 0.56, zIndex: 4 },
+      { x: spreadX, y: baseY - 6, rotate: 2.8, delay: 0.68, zIndex: 3 },
+    ];
+  }, [isCompact, vw]);
+
+  const triggerNav = (e, page) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+    onNavigate(page, x, y);
+  };
+
+  const skipIntro = hasUnboxed;
+
+  const wordTransition = (idx) =>
+    skipIntro
+      ? { duration: 0 }
+      : {
+          type: 'spring',
+          stiffness: 160,
+          damping: 18,
+          delay: unboxed ? 0.58 + idx * 0.05 : 0,
+        };
+
+  return (
+    <section className="page show">
+      <div className="hero">
+        <div className="dots" aria-hidden="true">
+          {dots.map((d) => (
+            <i
+              key={d.id}
+              className="dot"
+              style={{
+                left: d.left,
+                top: d.top,
+                width: d.size,
+                height: d.size,
+                background: d.color,
+                animationDelay: d.delay,
+                opacity: unboxed ? 0.85 : 0,
+                transition: skipIntro ? 'none' : 'opacity 0.9s ease 0.8s',
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="hero-top">
+          <h1>
+            {[
+              { text: 'Hi', brAfter: false },
+              { text: 'i’m', brAfter: false },
+              { text: 'Sahaj', brAfter: true },
+              { text: 'a', brAfter: false },
+              {
+                chip: 'Product Builder',
+                cls: 'chip lime',
+                doodle: 'scribble',
+                go: 'work',
+                brAfter: false,
+              },
+              { text: 'at', brAfter: false },
+              {
+                chip: 'CSE',
+                cls: 'chip sky',
+                doodle: 'circle',
+                go: 'about',
+                brAfter: true,
+              },
+              { text: 'and', brAfter: false },
+              { text: 'here’s', brAfter: false },
+              { text: 'everything', brAfter: false },
+              { text: 'i', brAfter: false },
+              { text: 'know', brAfter: false },
+              { text: 'about', brAfter: false },
+            ].map((item, idx) => (
+              <React.Fragment key={idx}>
+                <motion.span
+                  className="w"
+                  initial={skipIntro ? false : { opacity: 0, y: 22, rotate: 2 }}
+                  animate={
+                    unboxed
+                      ? { opacity: 1, y: 0, rotate: 0 }
+                      : { opacity: 0, y: 22, rotate: 2 }
+                  }
+                  transition={wordTransition(idx)}
+                >
+                  {item.chip ? (
+                    <DoodleWrapper
+                      as="span"
+                      className={item.cls}
+                      doodle={item.doodle}
+                      onClick={(e) => triggerNav(e, item.go)}
+                    >
+                      {item.chip}
+                    </DoodleWrapper>
+                  ) : (
+                    item.text
+                  )}
+                </motion.span>{' '}
+                {item.brAfter && <br />}
+              </React.Fragment>
+            ))}
+          </h1>
+
+          <motion.div
+            className="squig-wrap"
+            initial={skipIntro ? false : { clipPath: 'inset(0 100% 0 0)' }}
+            animate={
+              unboxed
+                ? { clipPath: 'inset(0 0% 0 0)' }
+                : { clipPath: 'inset(0 100% 0 0)' }
+            }
+            transition={
+              skipIntro
+                ? { duration: 0 }
+                : { duration: 1.0, ease: [0.22, 1, 0.36, 1], delay: unboxed ? 1.15 : 0 }
+            }
+          >
+            <img className="squig" src={ASSETS.hero.underline} alt="" />
+          </motion.div>
+        </div>
+
+        <div className="stage">
+          <motion.img
+            src={ASSETS.hero.glow}
+            alt=""
+            className="box-glow"
+            aria-hidden="true"
+            initial={skipIntro ? false : { opacity: 0, scale: 0.55 }}
+            animate={
+              unboxed
+                ? { opacity: 0.55, scale: 1.05 }
+                : { opacity: 0, scale: 0.55 }
+            }
+            transition={
+              skipIntro
+                ? { duration: 0 }
+                : { duration: 0.9, ease: 'easeOut', delay: unboxed ? 0.25 : 0 }
+            }
+          />
+
+          {/* Isometric Box Back Layer (interior + back flaps, behind emerging cards) */}
+          <div className="iso-box iso-box-back" aria-hidden="true">
+            <svg viewBox="0 0 380 280" fill="none">
+              <IsoBoxDefs prefix="back" />
+              <g filter="url(#back-riso-grain)">
+                {/* Inner back-left & back-right dark walls (tucked cleanly inside outer walls) */}
+                <polygon
+                  points="94,126 190,82 190,210 98,185"
+                  fill="url(#back-interior)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <polygon
+                  points="190,82 286,126 282,185 190,210"
+                  fill="url(#back-interior)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+
+                {/* Back-left flap */}
+                <motion.polygon
+                  points="92,126 190,82 146,16 48,60"
+                  fill="url(#back-flap-back-l)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  style={{ transformOrigin: '141px 104px' }}
+                  initial={
+                    skipIntro
+                      ? false
+                      : { scaleY: 0.12, skewX: 18, opacity: 0.92 }
+                  }
+                  animate={
+                    unboxed
+                      ? { scaleY: 1, skewX: 0, opacity: 1 }
+                      : { scaleY: 0.12, skewX: 18, opacity: 0.92 }
+                  }
+                  transition={
+                    skipIntro
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 86, damping: 14, delay: 0.08 }
+                  }
+                />
+
+                {/* Back-right flap */}
+                <motion.polygon
+                  points="190,82 288,126 326,64 226,24"
+                  fill="url(#back-flap-back-r)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  style={{ transformOrigin: '239px 104px' }}
+                  initial={
+                    skipIntro
+                      ? false
+                      : { scaleY: 0.12, skewX: -18, opacity: 0.92 }
+                  }
+                  animate={
+                    unboxed
+                      ? { scaleY: 1, skewX: 0, opacity: 1 }
+                      : { scaleY: 0.12, skewX: -18, opacity: 0.92 }
+                  }
+                  transition={
+                    skipIntro
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 86, damping: 14, delay: 0.14 }
+                  }
+                />
+              </g>
+            </svg>
+          </div>
+
+          {/* Emerging Cards (between back and front layers of the box) */}
+          {ASSETS.hero.cards.map((card, i) => {
+            const target = cardTargets[i];
+            return (
+              <motion.div
+                key={card.id}
+                className={`unbox-card ${i === 1 ? 'card-center' : ''}`}
+                style={{ zIndex: target.zIndex }}
+                initial={
+                  skipIntro
+                    ? false
+                    : { opacity: 0, x: 0, y: 36, scale: 0.34, rotate: 0 }
+                }
+                animate={
+                  unboxed
+                    ? {
+                        opacity: 1,
+                        x: target.x,
+                        y: target.y,
+                        scale: 1,
+                        rotate: target.rotate,
+                      }
+                    : {
+                        opacity: 0,
+                        x: 0,
+                        y: 36,
+                        scale: 0.34,
+                        rotate: 0,
+                      }
+                }
+                transition={
+                  skipIntro
+                    ? { duration: 0 }
+                    : {
+                        type: 'spring',
+                        stiffness: 92,
+                        damping: 14,
+                        mass: 0.9,
+                        delay: unboxed ? target.delay : 0,
+                      }
+                }
+                whileHover={{
+                  y: target.y - 12,
+                  scale: 1.05,
+                  rotate: 0,
+                  transition: { type: 'spring', stiffness: 260, damping: 18 },
+                }}
+                whileTap={{ scale: 0.97 }}
+                onClick={(e) => triggerNav(e, card.go)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerNav(e, card.go);
+                  }
+                }}
+                aria-label={`${card.title} — open ${card.go}`}
+              >
+                <DoodleWrapper as="div" doodle={card.doodle} className="unbox-card-inner">
+                  <picture>
+                    <source srcSet={card.avif} type="image/avif" />
+                    <img src={card.webp} alt={card.title} />
+                  </picture>
+                </DoodleWrapper>
+              </motion.div>
+            );
+          })}
+
+          {/* Isometric Box Front Layer (front walls + shipping label + front flaps) */}
+          <div className="iso-box iso-box-front" aria-hidden="true">
+            <svg viewBox="0 0 380 280" fill="none">
+              <IsoBoxDefs prefix="front" />
+              <g filter="url(#front-riso-grain)">
+                {/* Front-left face */}
+                <polygon
+                  points="92,126 190,170 190,266 96,222"
+                  fill="url(#front-wall-left)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                {/* Front-right face */}
+                <polygon
+                  points="190,170 288,126 284,222 190,266"
+                  fill="url(#front-wall-right)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+
+                {/* Shipping label sticker on front-left */}
+                <polygon
+                  points="146,198 182,215 182,253 146,236"
+                  fill="url(#front-label)"
+                  stroke="#cde4f7"
+                  strokeWidth="0.9"
+                  strokeLinejoin="round"
+                />
+
+                {/* Front-left flap */}
+                <motion.g
+                  style={{ transformOrigin: '141px 148px' }}
+                  initial={
+                    skipIntro
+                      ? false
+                      : { scaleY: -0.25, skewX: -12, opacity: 0.95 }
+                  }
+                  animate={
+                    unboxed
+                      ? { scaleY: 1, skewX: 0, opacity: 1 }
+                      : { scaleY: -0.25, skewX: -12, opacity: 0.95 }
+                  }
+                  transition={
+                    skipIntro
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 86, damping: 14, delay: 0.18 }
+                  }
+                >
+                  <polygon
+                    points="92,126 190,170 144,126 46,82"
+                    fill="url(#front-flap-front-l)"
+                    stroke="#eef6ff"
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                  />
+                  {/* White tape folded over the flap rim */}
+                  <polygon
+                    points="116,128 136,137 152,152 134,144"
+                    fill="#eef6fc"
+                    opacity="0.92"
+                  />
+                </motion.g>
+
+                {/* Tape tab folded down onto front-left wall */}
+                <motion.polygon
+                  points="134,145 152,153 152,174 134,166"
+                  fill="#e4f1fb"
+                  opacity="0.9"
+                  initial={skipIntro ? false : { opacity: 0 }}
+                  animate={{ opacity: unboxed ? 0.9 : 0 }}
+                  transition={skipIntro ? { duration: 0 } : { duration: 0.35, delay: 0.25 }}
+                />
+
+                {/* Front-right flap */}
+                <motion.polygon
+                  points="190,170 288,126 334,82 236,126"
+                  fill="url(#front-flap-front-r)"
+                  stroke="#eef6ff"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  style={{ transformOrigin: '239px 148px' }}
+                  initial={
+                    skipIntro
+                      ? false
+                      : { scaleY: -0.25, skewX: 12, opacity: 0.95 }
+                  }
+                  animate={
+                    unboxed
+                      ? { scaleY: 1, skewX: 0, opacity: 1 }
+                      : { scaleY: -0.25, skewX: 12, opacity: 0.95 }
+                  }
+                  transition={
+                    skipIntro
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 86, damping: 14, delay: 0.22 }
+                  }
+                />
+              </g>
+            </svg>
+          </div>
+
+          <div className="box-shadow" />
+
+          <div className="hero-controls">
+            <button
+              type="button"
+              className="ctrl-btn icon-only"
+              id="pz"
+              onClick={onTogglePause}
+              aria-label={paused ? 'Play background motion' : 'Pause background motion'}
+              title={paused ? 'Play motion' : 'Pause motion'}
+            >
+              {paused ? <Play size={14} fill="currentColor" /> : <Pause size={14} />}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

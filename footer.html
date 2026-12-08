@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahaj — Portfolio Footer</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --footer-bg: #f4f1ea;
+      --ink: #16181d;
+      --muted: #676b73;
+      --border: #ffffff;
+      --btn-bg: #16181d;
+      --btn-ink: #ffffff;
+      --btn-fill: #ff3b6b;
+      --btn-flip-ink: #ffffff;
+      --wm-color: rgba(22, 24, 29, 0.065);
+      --tooltip-bg: #16181d;
+      --tooltip-ink: #ffffff;
+      --focus-ring: #0a78f5;
+      --shadow: 0 12px 26px rgba(18, 20, 26, 0.16), 0 3px 8px rgba(18, 20, 26, 0.08);
+      --pill-radius: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --footer-bg: #15181e;
+        --ink: #f4f4f6;
+        --muted: #9aa0aa;
+        --border: #ffffff;
+        --btn-bg: #f4f4f6;
+        --btn-ink: #111317;
+        --btn-fill: #ff3b6b;
+        --btn-flip-ink: #ffffff;
+        --wm-color: rgba(255, 255, 255, 0.055);
+        --tooltip-bg: #ffffff;
+        --tooltip-ink: #111317;
+        --shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    /* ================= FOOTER ================= */
+    .portfolio-footer {
+      position: relative;
+      width: 100%;
+      min-height: clamp(460px, 68vh, 640px);
+      background: var(--footer-bg);
+      border-top: 1px solid rgba(128, 132, 142, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(36px, 5vw, 56px) 20px 24px;
+      isolation: isolate;
+    }
+
+    /* Huge low-contrast name wordmark behind icons */
+    .footer-wordmark {
+      position: absolute;
+      left: 50%;
+      bottom: -0.1em;
+      transform: translateX(-50%);
+      font-size: 22vw;
+      font-weight: 800;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      color: var(--wm-color);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Say hello CTA centered above */
+    .footer-cta {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+    }
+
+    .say-hello-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 72px;
+      padding: 0 34px;
+      border-radius: var(--pill-radius);
+      border: 3px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font-family: var(--font);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.32s ease;
+    }
+
+    .say-hello-btn:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+
+    /* Cursor-entry fill circle */
+    .say-hello-fill {
+      position: absolute;
+      left: var(--fx, 50%);
+      top: var(--fy, 50%);
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: var(--btn-fill);
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .say-hello-btn:hover .say-hello-fill,
+    .say-hello-btn:focus-visible .say-hello-fill {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .say-hello-btn:hover,
+    .say-hello-btn:focus-visible {
+      color: var(--btn-flip-ink);
+    }
+
+    .say-hello-label,
+    .say-hello-arrow {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .say-hello-arrow {
+      display: inline-block;
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .say-hello-btn:hover .say-hello-arrow,
+    .say-hello-btn:focus-visible .say-hello-arrow {
+      transform: rotate(-45deg);
+    }
+
+    /* Click ripple */
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.48);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 1;
+      animation: rippleOut 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes rippleOut {
+      to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* Physics Arena */
+    .physics-arena {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      flex: 1;
+      min-height: 290px;
+      z-index: 2;
+    }
+
+    .social-icon {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: var(--pill-radius);
+      text-decoration: none;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
+      z-index: 2;
+    }
+
+    .social-icon:active,
+    .social-icon.is-dragging {
+      cursor: grabbing;
+      z-index: 10;
+    }
+
+    .social-icon:focus-visible {
+      outline: none;
+      z-index: 10;
+    }
+
+    .social-icon:focus-visible .social-visual {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+
+    /* Inner visual tile separated from physics translate3d */
+    .social-visual {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--pill-radius);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--brand, #181717);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font);
+      transform: rotate(var(--tilt, 0deg)) scale(1);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .social-visual svg {
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+      pointer-events: none;
+    }
+
+    .social-icon:hover .social-visual,
+    .social-icon:focus-visible .social-visual {
+      transform: rotate(var(--tilt, 0deg)) scale(1.15);
+      animation: iconWobble 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes iconWobble {
+      0% { transform: rotate(var(--tilt, 0deg)) scale(1); }
+      35% { transform: rotate(calc(var(--tilt, 0deg) - 9deg)) scale(1.18); }
+      70% { transform: rotate(calc(var(--tilt, 0deg) + 6deg)) scale(1.15); }
+      100% { transform: rotate(var(--tilt, 0deg)) scale(1.15); }
+    }
+
+    /* Springy Tooltip */
+    .social-tooltip {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%) translateY(8px) scale(0.75);
+      padding: 6px 12px;
+      border-radius: var(--pill-radius);
+      background: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .social-tooltip::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--tooltip-bg);
+    }
+
+    .social-icon:hover .social-tooltip,
+    .social-icon:focus-visible .social-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .social-icon.is-dragging .social-tooltip {
+      opacity: 0;
+    }
+
+    /* Footer bottom line */
+    .footer-meta {
+      position: relative;
+      z-index: 4;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Reduced Motion: clean horizontal row, no physics */
+    @media (prefers-reduced-motion: reduce) {
+      .say-hello-btn,
+      .say-hello-fill,
+      .say-hello-arrow,
+      .social-visual,
+      .social-tooltip {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .physics-arena {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        min-height: auto;
+        padding: 40px 0;
+      }
+
+      .social-icon {
+        position: relative;
+        transform: none !important;
+        cursor: pointer;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .say-hello-btn {
+        height: 64px;
+        padding: 0 28px;
+        font-size: 1.05rem;
+      }
+      .social-icon {
+        width: 66px;
+        height: 66px;
+      }
+      .social-visual svg {
+        width: 25px;
+        height: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <footer class="portfolio-footer" id="portfolioFooter">
+    <div class="footer-wordmark" aria-hidden="true">SAHAJ</div>
+
+    <div class="footer-cta">
+      <a
+        href="mailto:sahajsingh81844@gmail.com"
+        class="say-hello-btn"
+        id="sayHelloBtn"
+        aria-label="Say hello to Sahaj via email"
+      >
+        <span class="say-hello-fill" aria-hidden="true"></span>
+        <span class="say-hello-label">Say hello</span>
+        <span class="say-hello-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="physics-arena" id="physicsArena" role="navigation" aria-label="Sahaj social links">
+      <a
+        class="social-icon"
+        href="https://github.com/SAHAJCSE"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub profile"
+        style="--brand: #181717"
+      >
+        <span class="social-tooltip" aria-hidden="true">GitHub</span>
+        <span class="social-visual">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z" />
+          </svg>
+        </span>
+      </a>
+
+      <a
+        class="social-icon"
+        href="https://www.linkedin.com/in/sahaj-%E2%98%86-91a1b8419/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn profile"
+        style="--brand: #0A66C2"
+      >
+        <span class="social-tooltip" aria-hidden="true">LinkedIn</span>
+        <span class="social-visual">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.21 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+          </svg>
+        </span>
+      </a>
+
+      <a
+        class="social-icon"
+        href="https://www.instagram.com/sahaj_pvt.67/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram profile"
+        style="--brand: #E4405F"
+      >
+        <span class="social-tooltip" aria-hidden="true">Instagram</span>
+        <span class="social-visual">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
+          </svg>
+        </span>
+      </a>
+
+      <a
+        class="social-icon"
+        href="mailto:sahajsingh81844@gmail.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Send email to Sahaj"
+        style="--brand: #EA4335"
+      >
+        <span class="social-tooltip" aria-hidden="true">Email</span>
+        <span class="social-visual">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    <p class="footer-meta">© 2026 Sahaj · Built with HTML, CSS &amp; JS</p>
+  </footer>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const footer = document.getElementById('portfolioFooter');
+      const arena = document.getElementById('physicsArena');
+      const btn = document.getElementById('sayHelloBtn');
+      const iconEls = Array.from(arena.querySelectorAll('.social-icon'));
+
+      /* ================= 1. SAY HELLO BUTTON ================= */
+      if (btn && !reducedMotion) {
+        const setEntryPoint = (e) => {
+          const rect = btn.getBoundingClientRect();
+          btn.style.setProperty('--fx', `${e.clientX - rect.left}px`);
+          btn.style.setProperty('--fy', `${e.clientY - rect.top}px`);
+        };
+
+        btn.addEventListener('mouseenter', setEntryPoint);
+
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = (e.clientX - cx) * 0.3;
+          const dy = (e.clientY - cy) * 0.3;
+          btn.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+        });
+
+        btn.addEventListener('mouseleave', (e) => {
+          setEntryPoint(e);
+          btn.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        btn.addEventListener('click', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height) * 2.2;
+          const ripple = document.createElement('span');
+          ripple.className = 'btn-ripple';
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left}px`;
+          ripple.style.top = `${e.clientY - rect.top}px`;
+          btn.appendChild(ripple);
+          ripple.addEventListener('animationend', () => ripple.remove());
+        });
+      }
+
+      /* ================= 2. SOCIAL ICONS PHYSICS ================= */
+      if (reducedMotion || !arena || iconEls.length === 0) return;
+
+      const GRAVITY = 0.6;
+      const RESTITUTION = 0.5;
+      const AIR_FRICTION = 0.992;
+      const FLOOR_FRICTION = 0.88;
+      const REPEL_RADIUS = 120;
+      const REPEL_FORCE = 1.9;
+
+      let arenaW = arena.clientWidth;
+      let arenaH = arena.clientHeight;
+      let rafId = null;
+      let pointerX = -9999;
+      let pointerY = -9999;
+      let activeDrag = null;
+      let wasInView = false;
+
+      const bodies = iconEls.map((el) => {
+        const tilt = (Math.random() * 24 - 12).toFixed(2);
+        el.style.setProperty('--tilt', `${tilt}deg`);
+        return {
+          el,
+          r: el.offsetWidth / 2 || 36,
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          dragOffsetX: 0,
+          dragOffsetY: 0,
+          startX: 0,
+          startY: 0,
+          movedDist: 0,
+          lastMoveTime: 0,
+          suppressClick: false,
+        };
+      });
+
+      function measureArena() {
+        arenaW = arena.clientWidth;
+        arenaH = arena.clientHeight;
+        bodies.forEach((b) => {
+          b.r = b.el.offsetWidth / 2 || 36;
+          if (b.x > arenaW - b.r) b.x = arenaW - b.r;
+          if (b.x < b.r) b.x = b.r;
+          if (b.y > arenaH - b.r) b.y = arenaH - b.r;
+        });
+      }
+
+      function dropIcons() {
+        measureArena();
+        const centerX = arenaW / 2;
+        const spread = Math.min(arenaW * 0.52, 420);
+
+        bodies.forEach((b, i) => {
+          const t = bodies.length > 1 ? i / (bodies.length - 1) - 0.5 : 0;
+          b.x = Math.max(b.r + 4, Math.min(arenaW - b.r - 4, centerX + t * spread + (Math.random() * 44 - 22)));
+          b.y = -90 - i * 56 - Math.random() * 25;
+          b.vx = Math.random() * 3 - 1.5;
+          b.vy = 1.5 + Math.random() * 1.5;
+        });
+
+        startLoop();
+      }
+
+      function step() {
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          if (activeDrag === b) continue;
+
+          // Gravity
+          b.vy += GRAVITY;
+
+          // Cursor repulsion within ~120px
+          const dx = b.x - pointerX;
+          const dy = b.y - pointerY;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 0.01 && distSq < REPEL_RADIUS * REPEL_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            const strength = (1 - dist / REPEL_RADIUS) * REPEL_FORCE;
+            b.vx += (dx / dist) * strength;
+            b.vy += (dy / dist) * strength * 0.85 - 0.35;
+          }
+
+          b.vx *= AIR_FRICTION;
+          b.vy *= AIR_FRICTION;
+
+          b.x += b.vx;
+          b.y += b.vy;
+
+          // Wall collisions
+          if (b.x - b.r < 0) {
+            b.x = b.r;
+            b.vx = Math.abs(b.vx) * RESTITUTION;
+          } else if (b.x + b.r > arenaW) {
+            b.x = arenaW - b.r;
+            b.vx = -Math.abs(b.vx) * RESTITUTION;
+          }
+
+          // Floor collision
+          if (b.y + b.r > arenaH) {
+            b.y = arenaH - b.r;
+            b.vy = -Math.abs(b.vy) * RESTITUTION;
+            if (Math.abs(b.vy) < 0.8) b.vy = 0;
+            b.vx *= FLOOR_FRICTION;
+            if (Math.abs(b.vx) < 0.03) b.vx = 0;
+          }
+        }
+
+        // Circle-circle collisions (run 2 solver passes for crisp pile stability)
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+              const a = bodies[i];
+              const b = bodies[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r;
+              const distSq = dx * dx + dy * dy;
+
+              if (distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq) || 0.001;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = minDist - dist;
+
+                if (activeDrag === a) {
+                  b.x += nx * overlap;
+                  b.y += ny * overlap;
+                } else if (activeDrag === b) {
+                  a.x -= nx * overlap;
+                  a.y -= ny * overlap;
+                } else {
+                  a.x -= nx * overlap * 0.5;
+                  a.y -= ny * overlap * 0.5;
+                  b.x += nx * overlap * 0.5;
+                  b.y += ny * overlap * 0.5;
+                }
+
+                // Relative velocity impulse
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const impulse = -(1 + RESTITUTION) * velAlongNormal * 0.5;
+                  if (activeDrag !== a) {
+                    a.vx -= impulse * nx;
+                    a.vy -= impulse * ny;
+                  }
+                  if (activeDrag !== b) {
+                    b.vx += impulse * nx;
+                    b.vy += impulse * ny;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Render positions
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          const px = (b.x - b.r).toFixed(2);
+          const py = (b.y - b.r).toFixed(2);
+          b.el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+        }
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      function startLoop() {
+        if (!rafId) rafId = requestAnimationFrame(step);
+      }
+
+      // Pointer repulsion tracking
+      arena.addEventListener('pointermove', (e) => {
+        if (activeDrag) return;
+        const rect = arena.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+      });
+
+      arena.addEventListener('pointerleave', () => {
+        pointerX = -9999;
+        pointerY = -9999;
+      });
+
+      // Draggable & throwable icons
+      bodies.forEach((b) => {
+        b.el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const rect = arena.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          activeDrag = b;
+          b.el.classList.add('is-dragging');
+          b.el.setPointerCapture(e.pointerId);
+          b.dragOffsetX = b.x - px;
+          b.dragOffsetY = b.y - py;
+          b.startX = e.clientX;
+          b.startY = e.clientY;
+          b.movedDist = 0;
+          b.vx = 0;
+          b.vy = 0;
+          b.lastMoveTime = performance.now();
+          b.suppressClick = false;
+        });
+
+        b.el.addEventListener('pointermove', (e) => {
+          if (activeDrag !== b) return;
+          const rect = arena.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          const totalMove = Math.hypot(e.clientX - b.startX, e.clientY - b.startY);
+          b.movedDist = Math.max(b.movedDist, totalMove);
+
+          const nextX = Math.max(b.r, Math.min(arenaW - b.r, px + b.dragOffsetX));
+          const nextY = Math.max(-40, Math.min(arenaH - b.r, py + b.dragOffsetY));
+
+          const now = performance.now();
+          const dt = Math.max(8, now - b.lastMoveTime);
+          const scale = 16.67 / dt;
+
+          b.vx = (nextX - b.x) * scale;
+          b.vy = (nextY - b.y) * scale;
+          b.x = nextX;
+          b.y = nextY;
+          b.lastMoveTime = now;
+        });
+
+        const endDrag = (e) => {
+          if (activeDrag !== b) return;
+          b.el.classList.remove('is-dragging');
+          if (b.el.hasPointerCapture(e.pointerId)) {
+            b.el.releasePointerCapture(e.pointerId);
+          }
+          if (b.movedDist >= 5) {
+            b.suppressClick = true;
+          }
+          // Cap max throw speed
+          b.vx = Math.max(-28, Math.min(28, b.vx));
+          b.vy = Math.max(-28, Math.min(28, b.vy));
+          activeDrag = null;
+        };
+
+        b.el.addEventListener('pointerup', endDrag);
+        b.el.addEventListener('pointercancel', endDrag);
+
+        b.el.addEventListener('click', (e) => {
+          if (b.suppressClick) {
+            e.preventDefault();
+            b.suppressClick = false;
+          }
+        });
+      });
+
+      // Replay fall every time footer enters viewport
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !wasInView) {
+              wasInView = true;
+              dropIcons();
+            } else if (!entry.isIntersecting) {
+              wasInView = false;
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      observer.observe(footer);
+      window.addEventListener('resize', measureArena);
+    })();
+  </script>
+</body>
+</html>
+

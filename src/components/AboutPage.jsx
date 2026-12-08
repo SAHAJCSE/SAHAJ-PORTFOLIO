@@ -1,0 +1,255 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
+import { ASSETS, EXPERIENCE_ROWS, TOOLKIT_CATEGORIES } from '../data/portfolioData';
+import DoodleWrapper from './DoodleWrapper';
+import ScrollBlurReveal from './ScrollBlurReveal';
+import TechLogo from './TechLogo';
+import HobbiesModal from './HobbiesModal';
+
+export default function AboutPage() {
+  const [hobbiesOpen, setHobbiesOpen] = useState(false);
+
+  return (
+    <section className="page show">
+      <div className="about">
+        <div className="abt">
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            Hi there!
+          </motion.h2>
+          <motion.div
+            className="sign"
+            initial={{ opacity: 0, y: 16, rotate: -6 }}
+            animate={{ opacity: 1, y: 0, rotate: -3 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+          >
+            it’s Sahaj
+          </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.16 }}
+          >
+            I’m a computer science student who builds software projects across AI agents, frontend,
+            and product, and designs them too.
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.24 }}
+          >
+            One project I’m especially proud of is{' '}
+            <DoodleWrapper
+              as="a"
+              href="https://sonu-disel-bathi.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              doodle="underline"
+            >
+              Sonu Diesel Bhatti
+            </DoodleWrapper>
+            — bringing my dad’s business online completely on my own using tech. Building it from
+            scratch taught me how to turn a real-world offline business into a clean digital
+            experience, design for real customers, and ship end-to-end with ownership.
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.32 }}
+          >
+            <b>Outside of code you can find me</b>
+          </motion.p>
+          <motion.ul
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+          >
+            <li>Sketching in old notebooks</li>
+            <li>Exploring new places</li>
+            <li>Helping other students learn</li>
+          </motion.ul>
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.48 }}
+          >
+            I post my work on{' '}
+            <DoodleWrapper
+              as="a"
+              href="https://github.com/SAHAJCSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              doodle="circle"
+            >
+              GitHub
+            </DoodleWrapper>
+            ,{' '}
+            <DoodleWrapper
+              as="a"
+              href="https://www.linkedin.com/in/sahaj-%E2%98%86-91a1b8419/"
+              target="_blank"
+              rel="noopener noreferrer"
+              doodle="circle"
+            >
+              LinkedIn
+            </DoodleWrapper>
+            , and{' '}
+            <DoodleWrapper
+              as="a"
+              href="https://www.instagram.com/sahaj_pvt.67/"
+              target="_blank"
+              rel="noopener noreferrer"
+              doodle="circle"
+            >
+              Instagram
+            </DoodleWrapper>
+            , or write to{' '}
+            <DoodleWrapper
+              as="a"
+              href="mailto:sahajsingh81844@gmail.com"
+              doodle="underline"
+            >
+              sahajsingh81844@gmail.com
+            </DoodleWrapper>
+            .
+          </motion.p>
+        </div>
+
+        <motion.div
+          className="ph"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.16 }}
+        >
+          <div className="ph-card ph-card-portrait">
+            <img src={ASSETS.aboutPortrait} alt="Sahaj portrait" />
+            <span className="ph-label">Sahaj</span>
+          </div>
+
+          <div
+            className="ph-card"
+            style={{ background: '#4fb8a0' }}
+          >
+            <span className="ph-label">Award</span>
+          </div>
+
+          <DoodleWrapper
+            as="button"
+            type="button"
+            doodle="burst"
+            className="ph-card ph-card-hobbies"
+            className="ph-folder-btn"
+            onClick={() => setHobbiesOpen(true)}
+            aria-label="Open My Hobbies popup"
+            aria-label="Open Hobbies folder"
+          >
+            <span className="hobbies-btn-inner">
+              <Sparkles size={20} />
+              <strong>My Hobbies</strong>
+              <small>Click to explore</small>
+              {/* Sloped folder backplate + top-left tab */}
+              <svg
+                className="ph-folder-back"
+                viewBox="0 0 240 160"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 16 14 L 84 14 Q 95 14 102 24 L 112 36 L 224 36 Q 238 36 238 50 L 238 148 Q 238 158 228 158 L 12 158 Q 2 158 2 148 L 2 28 Q 2 14 16 14 Z"
+                  fill="#e4a41d"
+                />
+              </svg>
+
+              {/* Colorful paper peek inside the folder slot */}
+              <span className="ph-folder-papers" aria-hidden="true">
+                <i style={{ background: '#ff6898' }} />
+                <i style={{ background: '#48d195' }} />
+                <i style={{ background: '#64aeff' }} />
+              </span>
+
+              {/* Stitched folder front pocket */}
+              <span className="ph-folder-front">
+                <span className="ph-folder-stitch" aria-hidden="true" />
+                <span className="ph-folder-title">Hobbies</span>
+                <span className="ph-folder-sub">
+                  <Sparkles size={13} /> Click to open
+                </span>
+              </span>
+          </DoodleWrapper>
+        </motion.div>
+
+        {/* TOOLKIT SECTION */}
+        <ScrollBlurReveal className="toolkit-section">
+          <div className="toolkit-head">
+            <h3 className="toolkit-title">Toolkit</h3>
+          </div>
+
+          <div className="toolkit-groups">
+            {TOOLKIT_CATEGORIES.map((group, gIdx) => (
+              <div className="toolkit-group" key={group.id}>
+                <div className="toolkit-cat-label">{group.label}</div>
+                <div className="toolkit-pills">
+                  {group.items.map((tech, idx) => (
+                    <motion.span
+                      key={tech.name}
+                      className="toolkit-pill"
+                      initial={{ opacity: 0, scale: 0.88, y: 10 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 220,
+                        damping: 18,
+                        delay: gIdx * 0.06 + idx * 0.04,
+                      }}
+                      whileHover={{
+                        y: -3,
+                        scale: 1.04,
+                        transition: { type: 'spring', stiffness: 360, damping: 18 },
+                      }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <TechLogo name={tech.name} />
+                      <span>{tech.name}</span>
+                    </motion.span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollBlurReveal>
+
+        <ScrollBlurReveal className="exp">
+          <div className="h">
+            <span>Experience</span>
+            <span style={{ textTransform: 'none' }}>
+              View my{' '}
+              <DoodleWrapper
+                as="a"
+                href="#resume"
+                doodle="underline"
+                style={{ color: 'var(--a600)' }}
+                onClick={(e) => e.preventDefault()}
+              >
+                Resume
+              </DoodleWrapper>
+            </span>
+          </div>
+          {EXPERIENCE_ROWS.map((row) => (
+            <div className="row" key={row.year + row.role}>
+              <span>{row.role}</span>
+              <span>{row.company}</span>
+              <span>{row.year}</span>
+            </div>
+          ))}
+        </ScrollBlurReveal>
+      </div>
+
+      <HobbiesModal open={hobbiesOpen} onClose={() => setHobbiesOpen(false)} />
+    </section>
+  );
+}
