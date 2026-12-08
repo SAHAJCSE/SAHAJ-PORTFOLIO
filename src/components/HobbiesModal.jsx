@@ -21,6 +21,7 @@ const HOBBIES = [
     id: 'gaming',
     title: 'Gaming',
     note: 'Strategy, action & worlds.',
+    folderImage: '/assets/hobbies/games-folder.png',
     bg: '#48d195',
     backBg: '#31b379',
     bevel: '#279e69',
@@ -29,6 +30,7 @@ const HOBBIES = [
     id: 'music',
     title: 'Listening Music',
     note: 'Vibes for every mood.',
+    folderImage: '/assets/hobbies/music-folder.png',
     bg: '#ffc745',
     backBg: '#e0a21c',
     bevel: '#cf9212',
@@ -349,7 +351,8 @@ export default function HobbiesModal({ open, onClose }) {
                     <motion.button
                       key={h.id}
                       type="button"
-                      className="hobby-folder-card"
+                      className={`hobby-folder-card ${h.folderImage ? 'is-image-folder' : ''}`}
+                      aria-label={h.folderImage ? `${h.title} — ${h.note}` : undefined}
                       initial={{ opacity: 0, y: 20, scale: 0.94 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{
@@ -366,34 +369,45 @@ export default function HobbiesModal({ open, onClose }) {
                       whileTap={{ scale: 0.97 }}
                       onClick={() => setSelectedHobby(h.id)}
                     >
-                      {/* Folder sloped top-left tab backplate */}
-                      <svg
-                        className="hobby-folder-back"
-                        viewBox="0 0 320 210"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M 18 8 L 116 8 Q 130 8 139 22 L 150 36 L 300 36 Q 318 36 318 54 L 318 192 Q 318 206 304 206 L 16 206 Q 2 206 2 192 L 2 24 Q 2 8 18 8 Z"
-                          fill={h.backBg}
+                      {h.folderImage ? (
+                        <img
+                          src={h.folderImage}
+                          alt={h.title}
+                          className="uploaded-folder-img"
+                          draggable={false}
                         />
-                      </svg>
+                      ) : (
+                        <>
+                          {/* Folder sloped top-left tab backplate */}
+                          <svg
+                            className="hobby-folder-back"
+                            viewBox="0 0 320 210"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M 18 8 L 116 8 Q 130 8 139 22 L 150 36 L 300 36 Q 318 36 318 54 L 318 192 Q 318 206 304 206 L 16 206 Q 2 206 2 192 L 2 24 Q 2 8 18 8 Z"
+                              fill={h.backBg}
+                            />
+                          </svg>
 
-                      {/* Inner folder front pocket with dashed stitch + bevel */}
-                      <span
-                        className="hobby-folder-front"
-                        style={{
-                          backgroundColor: h.bg,
-                          boxShadow: `inset 0 -5px 0 ${h.bevel}, 0 12px 22px -8px rgba(20, 24, 34, 0.24)`,
-                        }}
-                      >
-                        <span className="hobby-folder-stitch" aria-hidden="true" />
-                        <span className="hobby-folder-icon">
-                          <FolderHobbyIcon id={h.id} />
-                        </span>
-                        <span className="hobby-folder-title">{h.title}</span>
-                        <span className="hobby-folder-note">{h.note}</span>
-                      </span>
+                          {/* Inner folder front pocket with dashed stitch + bevel */}
+                          <span
+                            className="hobby-folder-front"
+                            style={{
+                              backgroundColor: h.bg,
+                              boxShadow: `inset 0 -5px 0 ${h.bevel}, 0 12px 22px -8px rgba(20, 24, 34, 0.24)`,
+                            }}
+                          >
+                            <span className="hobby-folder-stitch" aria-hidden="true" />
+                            <span className="hobby-folder-icon">
+                              <FolderHobbyIcon id={h.id} />
+                            </span>
+                            <span className="hobby-folder-title">{h.title}</span>
+                            <span className="hobby-folder-note">{h.note}</span>
+                          </span>
+                        </>
+                      )}
                     </motion.button>
                   ))}
                 </motion.div>

@@ -1658,7 +1658,27 @@ body.paused .dot {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
           }
 
-          .hobby-folder-back {
+          .hobby-folder-card.is-image-folder {
+  align-items: center;
+  justify-content: center;
+  min-height: 176px;
+}
+
+.uploaded-folder-img {
+  width: 100%;
+  max-height: 196px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 12px 22px rgba(20, 24, 34, 0.16));
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.hobby-folder-card.is-image-folder:hover .uploaded-folder-img {
+  filter: drop-shadow(0 18px 28px rgba(20, 24, 34, 0.24)) brightness(1.03);
+}
+
+.hobby-folder-back {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -1886,10 +1906,10 @@ body.paused .dot {
   cursor: crosshair;
 }
 
-/* SCATTERED CANVAS (Gaming & Sports: open organic layout, logo + name only) */
+/* SCATTERED CANVAS (Gaming & Sports: open organic draggable layout) */
 .scatter-canvas {
   position: relative;
-  min-height: 330px;
+  min-height: 360px;
   width: 100%;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.56);
@@ -1899,7 +1919,17 @@ body.paused .dot {
 }
 
 .scatter-canvas.sports-canvas {
-  min-height: 270px;
+  min-height: 290px;
+}
+
+.scatter-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 0.72rem;
+  color: #7c8594;
+  pointer-events: none;
+  user-select: none;
 }
 
 .scatter-token {
@@ -1907,36 +1937,70 @@ body.paused .dot {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   text-decoration: none;
   color: #202432;
-  cursor: pointer;
+  cursor: grab;
   user-select: none;
   padding: 6px;
+  touch-action: none;
 }
 
-.scatter-sport {
-  cursor: default;
+.scatter-token:active {
+  cursor: grabbing;
 }
 
 .scatter-logo-circle {
-  width: 66px;
-  height: 66px;
+  position: relative;
+  width: 72px;
+  height: 72px;
   border-radius: 22px;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 24px rgba(15, 17, 21, 0.08);
-  transition: box-shadow 0.22s ease;
+  overflow: visible;
+  box-shadow: 0 10px 24px rgba(15, 17, 21, 0.09);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .scatter-logo-circle.scatter-logo-lg {
-  width: 78px;
-  height: 78px;
+  width: 82px;
+  height: 82px;
   border-radius: 26px;
 }
 
+.scatter-game-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+  display: block;
+  pointer-events: none;
+}
+
+.scatter-open-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1f2328;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(15, 17, 21, 0.16);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.scatter-token:hover .scatter-open-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .scatter-token:hover .scatter-logo-circle {
-  box-shadow: 0 16px 32px rgba(15, 17, 21, 0.14);
+  box-shadow: 0 16px 34px rgba(15, 17, 21, 0.16), 0 0 0 3px rgba(255, 255, 255, 0.9);
 }
 
 .scatter-name {

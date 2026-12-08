@@ -73,8 +73,8 @@ const SOCIAL_LINKS = [
     id: 'email',
     label: 'Email',
     note: 'sahajsingh81844@gmail.com',
-    href: 'mailto:sahajsingh81844@gmail.com',
-    external: false,
+    href: 'https://mail.google.com/mail/?view=cm&fs=1&to=sahajsingh81844@gmail.com&su=Hi%20Sahaj',
+    external: true,
   },
   {
     id: 'github',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { SPORTS_LIST } from './hobbiesData';
 
@@ -33,9 +33,15 @@ function SportArtwork({ id }) {
 }
 
 export default function SportsGalleryModal() {
+  const canvasRef = useRef(null);
+
   return (
     <div className="hobby-detail-body">
-      <div className="scatter-canvas sports-canvas">
+      <div className="scatter-canvas sports-canvas" ref={canvasRef}>
+        <span className="scatter-hint" aria-hidden="true">
+          Drag around
+        </span>
+
         {SPORTS_LIST.map((sport, idx) => (
           <motion.div
             key={sport.id}
@@ -45,10 +51,15 @@ export default function SportsGalleryModal() {
               top: sport.pos.top,
               rotate: sport.pos.rotate,
             }}
+            drag
+            dragConstraints={canvasRef}
+            dragElastic={0.14}
+            dragMomentum={false}
             initial={{ opacity: 0, scale: 0.84 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 220, damping: 18, delay: idx * 0.06 }}
-            whileHover={{ scale: 1.07, rotate: 0, y: -4 }}
+            whileHover={{ scale: 1.09, rotate: 0, y: -5, zIndex: 12 }}
+            whileDrag={{ scale: 1.14, rotate: 0, zIndex: 24, cursor: 'grabbing' }}
           >
             <span className="scatter-logo-circle scatter-logo-lg" style={{ backgroundColor: sport.tint }}>
               <SportArtwork id={sport.id} />

@@ -110,7 +110,9 @@ export default function AboutPage() {
             , or write to{' '}
             <DoodleWrapper
               as="a"
-              href="mailto:sahajsingh81844@gmail.com"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=sahajsingh81844@gmail.com&su=Hi%20Sahaj"
+              target="_blank"
+              rel="noopener noreferrer"
               doodle="underline"
             >
               sahajsingh81844@gmail.com
