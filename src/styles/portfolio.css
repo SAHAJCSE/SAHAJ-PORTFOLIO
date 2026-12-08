@@ -1477,21 +1477,24 @@ body.paused .dot {
 }
 
 .ph-card-portrait {
-  aspect-ratio: auto;
-  height: 300px;
-  min-height: 300px;
-  max-height: 300px;
-  width: 100%;
+  aspect-ratio: 1 / 1;
+  width: 290px;
+  height: 290px;
+  min-height: 290px;
+  max-height: 290px;
+  justify-self: center;
+  border-radius: 50%;
+  border: 2px solid var(--line);
   background: #14161a;
   align-items: end;
-  justify-items: start;
-  padding: 14px;
+  justify-items: center;
+  padding: 14px 14px 16px;
 }
 
 .ph-card-portrait img {
   object-fit: cover;
   object-position: 50% 48%;
-  transform: scale(1.22);
+  transform: scale(1.48);
   transform-origin: 50% 48%;
   opacity: 1;
 }
@@ -3085,14 +3088,15 @@ body.paused .dot {
                   }
 
                   .ph-card-portrait {
-                    height: 250px;
-                    min-height: 250px;
-                    max-height: 250px;
+                    width: 240px;
+                    height: 240px;
+                    min-height: 240px;
+                    max-height: 240px;
                   }
 
                   .ph-card-portrait img {
                     object-position: 50% 48%;
-                    transform: scale(1.2);
+                    transform: scale(1.48);
                     transform-origin: 50% 48%;
                   }
 
