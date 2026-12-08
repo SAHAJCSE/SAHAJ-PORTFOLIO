@@ -240,7 +240,7 @@ export const EDUCATION_ITEMS = [
     institution: 'Chitkara University',
     subtitle: 'Bachelor of Engineering in Computer Science & Engineering (B.E. CSE)',
     period: '2025 – 2029',
-    badge: 'cu',
+    logo: '/assets/education/chitkara-logo.jpg',
     url: 'https://www.chitkara.edu.in/',
   },
   {
@@ -248,7 +248,7 @@ export const EDUCATION_ITEMS = [
     institution: 'Kendriya Vidyalaya No. 1, A.F.S. Sirsa',
     subtitle: 'Class XII — Senior Secondary (Air Force Station)',
     period: '2024 – 2025',
-    badge: 'kvs',
+    logo: '/assets/education/kv-logo.jpg',
     url: 'https://no1sirsa.kvs.ac.in/',
   },
   {
@@ -256,7 +256,7 @@ export const EDUCATION_ITEMS = [
     institution: 'Kendriya Vidyalaya No. 1, A.F.S. Sirsa',
     subtitle: 'Class X — Secondary School (Air Force Station)',
     period: '2023 – 2024',
-    badge: 'kvs',
+    logo: '/assets/education/kv-logo.jpg',
     url: 'https://no1sirsa.kvs.ac.in/',
   },
 ];

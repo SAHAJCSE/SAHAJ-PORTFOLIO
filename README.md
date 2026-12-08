@@ -74,6 +74,7 @@
 ├── public/assets/
 │   ├── about/                  # Portrait photo
 │   ├── brand/                  # Navbar S logo
+│   ├── education/              # School & university official logos
 │   ├── hero/                   # Hero cards, glow & squiggle underline
 │   ├── nav/                    # Active link highlight strokes
 │   └── work/

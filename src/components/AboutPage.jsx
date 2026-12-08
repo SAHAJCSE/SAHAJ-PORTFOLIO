@@ -224,33 +224,12 @@ export default function AboutPage() {
           <div className="edu-list">
             {EDUCATION_ITEMS.map((item) => (
               <div className="edu-row" key={item.id}>
-                <div className="edu-logo-ring" aria-hidden="true">
-                  {item.badge === 'cu' ? (
-                    <svg viewBox="0 0 36 36" className="edu-logo-svg">
-                      <rect x="3" y="3" width="30" height="30" rx="8" fill="#d9232a" />
-                      <path
-                        d="M23.5 12.5 A7.2 7.2 0 1 0 23.5 23.5"
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="23.8" cy="18" r="2.1" fill="#ffffff" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 36 36" className="edu-logo-svg">
-                      <circle cx="18" cy="18" r="15" fill="#fff7ed" stroke="#1e3a8a" strokeWidth="1.6" />
-                      <path
-                        d="M18 7 L27 25 H9 Z"
-                        fill="#f59e0b"
-                        stroke="#1e3a8a"
-                        strokeWidth="1.4"
-                        strokeLinejoin="round"
-                      />
-                      <circle cx="18" cy="18.5" r="3" fill="#1e3a8a" />
-                      <path d="M11 27.5 H25" stroke="#dc2626" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                  )}
+                <div className="edu-logo-ring">
+                  <img
+                    src={item.logo}
+                    alt={`${item.institution} logo`}
+                    className="edu-logo-img"
+                  />
                 </div>
 
                 <div className="edu-main">
