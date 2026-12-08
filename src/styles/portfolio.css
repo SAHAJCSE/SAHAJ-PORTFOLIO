@@ -486,6 +486,33 @@ button {
   transform: rotate(-2.5deg) scale(1.05);
 }
 
+.chip.chip-work-hover {
+  z-index: 1;
+}
+
+.chip.chip-work-hover:hover {
+  transform: none;
+}
+
+.chip-work-highlight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  width: 118%;
+  height: 158%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+  z-index: -1;
+}
+
+.chip.chip-work-hover:hover .chip-work-highlight {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(1);
+}
+
 .lime {
   background: var(--lime);
   color: #1f2328;
@@ -1450,8 +1477,10 @@ body.paused .dot {
 }
 
 .ph-card-portrait {
-  aspect-ratio: 3 / 4;
-  max-height: 520px;
+  aspect-ratio: auto;
+  height: 300px;
+  min-height: 300px;
+  max-height: 300px;
   width: 100%;
   background: #14161a;
   align-items: end;
@@ -1461,7 +1490,9 @@ body.paused .dot {
 
 .ph-card-portrait img {
   object-fit: cover;
-  object-position: 50% 74%;
+  object-position: 50% 48%;
+  transform: scale(1.22);
+  transform-origin: 50% 48%;
   opacity: 1;
 }
 
@@ -2995,6 +3026,15 @@ body.paused .dot {
                   background: var(--s50);
                 }
 
+                .exp-empty {
+                  border-top: 1px solid var(--line);
+                  padding: 18px 40px 24px;
+                  font-family: var(--body);
+                  font-style: italic;
+                  font-size: 0.92rem;
+                  color: var(--muted);
+                }
+
                 @media (max-width: 800px) {
                   .about {
                     grid-template-columns: 1fr;
@@ -3019,7 +3059,8 @@ body.paused .dot {
                   }
 
                   .exp .h,
-                  .exp .row {
+                  .exp .row,
+                  .exp-empty {
                     padding: 14px 20px;
                   }
                 }
@@ -3044,11 +3085,15 @@ body.paused .dot {
                   }
 
                   .ph-card-portrait {
-                    max-height: 430px;
+                    height: 250px;
+                    min-height: 250px;
+                    max-height: 250px;
                   }
 
                   .ph-card-portrait img {
-                    object-position: 50% 68%;
+                    object-position: 50% 48%;
+                    transform: scale(1.2);
+                    transform-origin: 50% 48%;
                   }
 
   .ph-folder-btn {

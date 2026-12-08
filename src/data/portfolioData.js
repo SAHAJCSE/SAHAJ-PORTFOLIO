@@ -240,7 +240,7 @@ export const EDUCATION_ITEMS = [
     institution: 'Chitkara University',
     subtitle: 'Bachelor of Engineering in Computer Science & Engineering (B.E. CSE)',
     period: '2025 – 2029',
-    logo: '/assets/education/chitkara-logo.jpg',
+    logo: '/assets/education/chitkara-logo.png',
     url: 'https://www.chitkara.edu.in/',
   },
   {
@@ -261,11 +261,7 @@ export const EDUCATION_ITEMS = [
   },
 ];
 
-export const EXPERIENCE_ROWS = [
-  { role: 'Your latest role', company: 'Company', year: '2026' },
-  { role: 'Your previous role', company: 'Company', year: '2025' },
-  { role: 'Internship or project', company: 'Company', year: '2024' },
-];
+export const EXPERIENCE_ROWS = [];
 
 export const TOOLKIT_CATEGORIES = [
   {

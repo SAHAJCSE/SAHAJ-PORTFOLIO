@@ -5,8 +5,6 @@ import { X, ArrowLeft } from 'lucide-react';
 import DrawingStudioModal from './hobbies/DrawingStudioModal';
 import GamingGalleryModal from './hobbies/GamingGalleryModal';
 import MusicPlayerModal from './hobbies/MusicPlayerModal';
-import PhilosophyModal from './hobbies/PhilosophyModal';
-import PsychologyModal from './hobbies/PsychologyModal';
 import SportsGalleryModal from './hobbies/SportsGalleryModal';
 
 const HOBBIES = [
@@ -36,22 +34,6 @@ const HOBBIES = [
     bg: '#ffc745',
     backBg: '#e0a21c',
     bevel: '#cf9212',
-  },
-  {
-    id: 'philosophy',
-    title: 'Philosophy',
-    note: 'Big questions & deeper meaning.',
-    bg: '#64aeff',
-    backBg: '#468fe6',
-    bevel: '#377fd4',
-  },
-  {
-    id: 'psychology',
-    title: 'Psychology',
-    note: 'How minds & habits work.',
-    bg: '#7375ff',
-    backBg: '#5557e0',
-    bevel: '#4547cc',
   },
   {
     id: 'sports',
@@ -425,8 +407,6 @@ export default function HobbiesModal({ open, onClose }) {
                   {selectedHobby === 'drawing' && <DrawingStudioModal />}
                   {selectedHobby === 'gaming' && <GamingGalleryModal />}
                   {selectedHobby === 'music' && <MusicPlayerModal />}
-                  {selectedHobby === 'philosophy' && <PhilosophyModal />}
-                  {selectedHobby === 'psychology' && <PsychologyModal />}
                   {selectedHobby === 'sports' && <SportsGalleryModal />}
                 </motion.div>
               )}

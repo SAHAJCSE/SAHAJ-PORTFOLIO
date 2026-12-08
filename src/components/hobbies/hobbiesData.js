@@ -127,48 +127,6 @@ export const FAVORITE_SONGS = [
   },
 ];
 
-export const FAVORITE_PHILOSOPHERS = [
-  {
-    id: 'marcus',
-    name: 'Marcus Aurelius',
-    highlight: '#fef08a',
-    tilt: '-1.1deg',
-  },
-  {
-    id: 'krishnamurti',
-    name: 'J. Krishnamurti',
-    highlight: '#bbf7d0',
-    tilt: '0.8deg',
-  },
-  {
-    id: 'watts',
-    name: 'Alan Watts',
-    highlight: '#fbcfe8',
-    tilt: '-0.7deg',
-  },
-];
-
-export const PSYCHOLOGY_FAQS = [
-  {
-    id: 'behaviour',
-    question: 'Why do people act differently around different people?',
-    answer:
-      'People constantly adapt to emotional safety and social cues. Depending on who they are with, their nervous system decides whether to stay guarded or open up naturally.',
-  },
-  {
-    id: 'manipulation',
-    question: 'Why do people fall into manipulation tactics?',
-    answer:
-      'Guilt-tripping, false urgency, and selective validation trigger quick emotional reactions before logic catches up — recognizing the pattern early breaks its hold ethically.',
-  },
-  {
-    id: 'decisions',
-    question: 'Why do people repeat habits even when they know better?',
-    answer:
-      'Cognitive biases like loss aversion and familiar comfort make old habits feel safer than uncertain change, so the brain keeps choosing the easier loop automatically.',
-  },
-];
-
 export const SPORTS_LIST = [
   {
     id: 'badminton',

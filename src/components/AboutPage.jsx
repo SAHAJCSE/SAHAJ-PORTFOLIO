@@ -269,13 +269,17 @@ export default function AboutPage() {
               </DoodleWrapper>
             </span>
           </div>
-          {EXPERIENCE_ROWS.map((row) => (
-            <div className="row" key={row.year + row.role}>
-              <span>{row.role}</span>
-              <span>{row.company}</span>
-              <span>{row.year}</span>
-            </div>
-          ))}
+          {EXPERIENCE_ROWS.length > 0 ? (
+            EXPERIENCE_ROWS.map((row) => (
+              <div className="row" key={row.year + row.role}>
+                <span>{row.role}</span>
+                <span>{row.company}</span>
+                <span>{row.year}</span>
+              </div>
+            ))
+          ) : (
+            <div className="exp-empty">Nothing yet — hasn&apos;t begun yet.</div>
+          )}
         </ScrollBlurReveal>
       </div>
 

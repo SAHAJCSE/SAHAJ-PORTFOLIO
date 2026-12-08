@@ -189,8 +189,9 @@ export default function HomeHero({
               { text: 'a', brAfter: false },
               {
                 chip: 'Product Builder',
-                cls: 'chip lime',
-                doodle: 'scribble',
+                cls: 'chip lime chip-work-hover',
+                doodle: 'circle',
+                highlight: ASSETS.navHighlights.work,
                 go: 'work',
                 brAfter: false,
               },
@@ -227,6 +228,14 @@ export default function HomeHero({
                       doodle={item.doodle}
                       onClick={(e) => triggerNav(e, item.go)}
                     >
+                      {item.highlight && (
+                        <img
+                          className="chip-work-highlight"
+                          src={item.highlight}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                      )}
                       {item.chip}
                     </DoodleWrapper>
                   ) : (
