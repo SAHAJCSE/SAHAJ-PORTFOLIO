@@ -1511,7 +1511,7 @@ body.paused .dot {
   flex: 1;
   height: 100%;
   border-radius: 6px 6px 0 0;
-  border: 1.5px solid #1f2328;
+  border: 0;
   display: block;
 }
 
@@ -1578,30 +1578,21 @@ body.paused .dot {
             padding: 20px;
           }
 
-          .hobbies-modal {
-            position: relative;
-            width: min(720px, 100%);
-            max-height: 88vh;
-            width: min(740px, 100%);
-            max-height: 90vh;
-            overflow-y: auto;
-            background-color: #fffdf7;
-            background-image: radial-gradient(rgba(31, 35, 40, 0.14) 1px, transparent 1px);
-            background-color: #fcfaf5;
-            background-image: radial-gradient(rgba(31, 35, 40, 0.08) 1.1px, transparent 1.1px);
-            background-size: 16px 16px;
-            color: #1f2328;
-            border: 2.5px solid #1f2328;
-            border-radius: 22px;
-            box-shadow: 11px 11px 0 #1f2328;
-            padding: 28px 26px 30px;
-            color: #202432;
-            border: 1.5px solid #e7e1d6;
-            border-radius: 26px;
-            box-shadow: 0 24px 60px rgba(15, 17, 21, 0.24);
-            padding: 28px 28px 30px;
-            transition: width 0.25s ease;
-          }
+.hobbies-modal {
+  position: relative;
+  width: min(740px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: #fcfaf5;
+  background-image: radial-gradient(rgba(31, 35, 40, 0.08) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+  color: #202432;
+  border: 1.5px solid #e7e1d6;
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(15, 17, 21, 0.2);
+  padding: 28px 26px 30px;
+  transition: width 0.25s ease;
+}
 
           .hobbies-modal.is-detail {
             width: min(820px, 100%);
@@ -1746,788 +1737,647 @@ body.paused .dot {
             gap: 8px;
           }
 
-          .hobbies-back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            color: #1f2328;
-            font-family: var(--display);
-            font-size: 0.78rem;
-            cursor: pointer;
-            box-shadow: 2.5px 2.5px 0 #1f2328;
-            transition: transform 0.2s ease, background-color 0.2s ease;
-          }
-
-          .hobbies-back-btn:hover {
-            background: #fff3cc;
-            transform: translateX(-2px);
-          }
-
-          .hobbies-detail-sub {
-            font-family: 'Caveat', cursive;
-            font-size: 1.2rem;
-            color: #4c5662;
-            margin-top: 4px;
-          }
-
-          .hobby-detail-body {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-          }
-
-          /* DRAWING STUDIO */
-          .draw-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
-            background: #ffffff;
-            border: 2px solid #1f2328;
-            border-radius: 14px;
-            box-shadow: 4px 4px 0 #1f2328;
-          }
-
-          .draw-tool-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-          }
-
-          .draw-tool-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            border: 1.8px solid #1f2328;
-            background: #f8fafc;
-            color: #1f2328;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            transition: transform 0.16s ease, background-color 0.16s ease;
-          }
-
-          .draw-tool-btn:hover:not(:disabled),
-          .draw-tool-btn.active {
-            background: #ffd84a;
-            transform: translateY(-1px);
-          }
-
-          .draw-tool-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-          }
-
-          .draw-swatch {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid #1f2328;
-            cursor: pointer;
-            transition: transform 0.16s ease;
-          }
-
-          .draw-swatch.active {
-            transform: scale(1.22);
-            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1f2328;
-          }
-
-          .draw-size-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--display);
-            font-size: 0.76rem;
-            color: #1f2328;
-          }
-
-          .draw-size-label input[type='range'] {
-            width: 82px;
-            accent-color: #ff2d6a;
-            cursor: pointer;
-          }
-
-          .draw-download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            height: 34px;
-            padding: 0 11px;
-            border-radius: 9px;
-            border: 1.8px solid #1f2328;
-            background: #2ed8a7;
-            color: #1f2328;
-            font-family: var(--display);
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 2px 2px 0 #1f2328;
-          }
-
-          .draw-canvas-wrap {
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            overflow: hidden;
-            background: #ffffff;
-            box-shadow: 5px 5px 0 #1f2328;
-          }
-
-          .draw-canvas {
-            width: 100%;
-            height: auto;
-            display: block;
-            touch-action: none;
-            cursor: crosshair;
-          }
-
-          /* GAMING GALLERY */
-          .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 13px;
-          }
-
-          .game-card {
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 14px;
-            color: #1f2328;
-            text-decoration: none;
-            box-shadow: 4px 4px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            transition: box-shadow 0.2s ease;
-          }
-
-          .game-card:hover {
-            box-shadow: 6px 6px 0 #1f2328;
-          }
-
-          .game-card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-          }
-
-          .game-emblem {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            border-radius: 10px;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            font-family: var(--display);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-          }
-
-          .game-name {
-            font-family: var(--display);
-            font-size: 1.04rem;
-            font-weight: 700;
-            margin-top: 2px;
-          }
-
-          .game-tagline {
-            font-size: 0.76rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-          }
-
-          .game-desc {
-            font-size: 0.84rem;
-            line-height: 1.42;
-            color: #2f333a;
-            flex: 1;
-          }
-
-          .game-visit {
-            font-family: var(--display);
-            font-size: 0.78rem;
-            font-weight: 700;
-            margin-top: 4px;
-          }
-
-          /* MUSIC PLAYER */
-          .music-playlist-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-          }
-
-          .music-tab {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
-            border-radius: 999px;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            color: #1f2328;
-            font-family: var(--display);
-            font-size: 0.84rem;
-            cursor: pointer;
-            box-shadow: 2.5px 2.5px 0 #1f2328;
-          }
-
-          .music-tab.active {
-            background: #2ed8a7;
-          }
-
-          .music-player-card {
-            background: #ffffff;
-            border: 2px solid #1f2328;
-            border-radius: 18px;
-            padding: 16px;
-            box-shadow: 5px 5px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-          }
-
-          .music-main-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-          }
-
-          .music-cover {
-            width: 96px;
-            height: 96px;
-            border-radius: 14px;
-            border: 2px solid #1f2328;
-            overflow: hidden;
-            display: grid;
-            place-items: center;
-            flex: none;
-            box-shadow: 3px 3px 0 #1f2328;
-          }
-
-          .music-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-          }
-
-          .music-spin {
-            animation: tileSpin 5s linear infinite;
-          }
-
-          .music-info {
-            min-width: 0;
-          }
-
-          .music-album {
-            font-family: var(--display);
-            font-size: 0.72rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: #6f7e90;
-          }
-
-          .music-song-title {
-            font-family: var(--display);
-            font-size: 1.35rem;
-            line-height: 1.15;
-            margin: 2px 0;
-          }
-
-          .music-artist {
-            font-size: 0.86rem;
-            color: #4c5662;
-            font-weight: 600;
-          }
-
-          .music-mood {
-            font-size: 0.82rem;
-            color: #4c5662;
-            margin-top: 5px;
-          }
-
-          .music-source-tag {
-            display: inline-block;
-            margin-top: 6px;
-            font-size: 0.72rem;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            color: #1f2328;
-          }
-
-          .music-progress-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-          }
-
-          .music-time {
-            font-family: monospace;
-            font-size: 0.78rem;
-            color: #4c5662;
-            min-width: 36px;
-          }
-
-          .music-seek {
-            flex: 1;
-            accent-color: #1f2328;
-            cursor: pointer;
-          }
-
-          .music-controls {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-          }
-
-          .music-ctrl-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            color: #1f2328;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-          }
-
-          .music-play-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 2px solid #1f2328;
-            color: #1f2328;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            box-shadow: 2.5px 2.5px 0 #1f2328;
-          }
-
-          .music-links {
-            margin-left: auto;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-          }
-
-          .music-chip-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 6px 11px;
-            border-radius: 999px;
-            border: 1.6px solid #1f2328;
-            background: #fffdf7;
-            color: #1f2328;
-            text-decoration: none;
-            font-family: var(--display);
-            font-size: 0.75rem;
-            cursor: pointer;
-          }
-
-          .music-notice {
-            font-size: 0.8rem;
-            color: #b45309;
-            background: #fef3c7;
-            border: 1.5px solid #f59e0b;
-            padding: 8px 10px;
-            border-radius: 10px;
-          }
-
-          .music-lyrics-box {
-            background: #ffffff;
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 14px 16px;
-            box-shadow: 4px 4px 0 #1f2328;
-          }
-
-          .music-lyrics-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-family: var(--display);
-            font-size: 0.88rem;
-            margin-bottom: 8px;
-          }
-
-          .music-lrc-toggle,
-          .music-save-lrc {
-            border: 1.5px solid #1f2328;
-            background: #fff3cc;
-            color: #1f2328;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-family: var(--display);
-            font-size: 0.74rem;
-            cursor: pointer;
-          }
-
-          .music-lrc-editor {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-          }
-
-          .music-lrc-editor textarea {
-            width: 100%;
-            border: 1.5px solid #1f2328;
-            border-radius: 10px;
-            padding: 8px 10px;
-            font-family: monospace;
-            font-size: 0.8rem;
-          }
-
-          .music-lyrics-lines {
-            max-height: 150px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-          }
-
-          .music-lyric-line {
-            font-size: 0.88rem;
-            color: #6f7e90;
-            transition: color 0.2s ease, transform 0.2s ease;
-          }
-
-          .music-lyric-line.active {
-            color: #1f2328;
-            font-weight: 700;
-            transform: translateX(4px);
-          }
-
-          .music-lyrics-empty {
-            font-size: 0.83rem;
-            color: #4c5662;
-            line-height: 1.45;
-          }
-
-          /* PHILOSOPHY PROFILES */
-          .philo-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 14px;
-          }
-
-          .philo-card {
-            background: #ffffff;
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 15px;
-            box-shadow: 4px 4px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-          }
-
-          .philo-top {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-          }
-
-          .philo-avatar-svg {
-            width: 52px;
-            height: 52px;
-            flex: none;
-          }
-
-          .philo-name {
-            font-family: var(--display);
-            font-size: 1.04rem;
-            font-weight: 700;
-            line-height: 1.15;
-          }
-
-          .philo-era {
-            font-size: 0.74rem;
-            color: #4c5662;
-          }
-
-          .philo-intro {
-            font-size: 0.84rem;
-            line-height: 1.44;
-            color: #2f333a;
-          }
-
-          .philo-ideas {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-          }
-
-          .philo-tag {
-            font-size: 0.72rem;
-            padding: 3px 8px;
-            border-radius: 999px;
-            border: 1.3px solid #1f2328;
-            font-family: var(--display);
-          }
-
-          .philo-thought {
-            font-family: 'Caveat', cursive;
-            font-size: 1.16rem;
-            line-height: 1.2;
-            color: #1f2328;
-            border-left: 3px solid #ffc845;
-            padding-left: 9px;
-          }
-
-          .philo-more {
-            font-size: 0.82rem;
-            line-height: 1.45;
-            color: #4c5662;
-            overflow: hidden;
-          }
-
-          .philo-read-btn {
-            align-self: flex-start;
-            margin-top: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 11px;
-            border-radius: 999px;
-            border: 1.6px solid #1f2328;
-            background: #fff9db;
-            color: #1f2328;
-            font-family: var(--display);
-            font-size: 0.76rem;
-            cursor: pointer;
-          }
-
-          /* PSYCHOLOGY PANEL */
-          .psych-reading-card {
-            background: #dff4ff;
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 18px;
-            box-shadow: 4px 4px 0 #1f2328;
-          }
-
-          .psych-heading {
-            font-family: var(--display);
-            font-size: 1.24rem;
-            line-height: 1.25;
-            margin-bottom: 10px;
-          }
-
-          .psych-intro {
-            font-size: 0.9rem;
-            line-height: 1.56;
-            color: #1f2328;
-          }
-
-          .psych-topics-label {
-            font-family: var(--display);
-            font-size: 0.8rem;
-            color: #4c5662;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-          }
-
-          .psych-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-          }
-
-          .psych-chip {
-            padding: 7px 13px;
-            border-radius: 999px;
-            border: 1.8px solid #1f2328;
-            background: #ffffff;
-            color: #1f2328;
-            font-family: var(--display);
-            font-size: 0.8rem;
-            cursor: pointer;
-            box-shadow: 2.5px 2.5px 0 #1f2328;
-            transition: transform 0.16s ease, background-color 0.16s ease;
-          }
-
-          .psych-chip:hover {
-            transform: translateY(-2px);
-            background: #e6f4ff;
-          }
-
-          .psych-chip.active {
-            background: #5cc8ff;
-          }
-
-          .psych-detail-card {
-            background: #ffffff;
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 16px;
-            box-shadow: 4px 4px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
-
-          .psych-detail-title {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-family: var(--display);
-            font-size: 1.05rem;
-            font-weight: 700;
-          }
-
-          .psych-detail-summary {
-            font-size: 0.88rem;
-            line-height: 1.5;
-            color: #1f2328;
-          }
-
-          .psych-example-box {
-            background: #f8fafc;
-            border: 1.5px dashed #1f2328;
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 0.84rem;
-            line-height: 1.45;
-            color: #2f333a;
-          }
-
-          .psych-example-box strong {
-            display: block;
-            font-family: var(--display);
-            font-size: 0.74rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 3px;
-            color: #0a78f5;
-          }
-
-          /* SPORTS GALLERY */
-          .sports-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 14px;
-          }
-
-          .sport-card {
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 15px;
-            color: #1f2328;
-            box-shadow: 4px 4px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-          }
-
-          .sport-card.favourite {
-            box-shadow: 6px 6px 0 #1f2328;
-          }
-
-          .sport-card-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 8px;
-          }
-
-          .sport-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 13px;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            display: grid;
-            place-items: center;
-          }
-
-          .sport-svg {
-            width: 38px;
-            height: 38px;
-            display: block;
-          }
-
-          .sport-fav-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 9px;
-            border-radius: 999px;
-            border: 1.6px solid #1f2328;
-            background: #ffd84a;
-            font-family: var(--display);
-            font-size: 0.7rem;
-            font-weight: 700;
-          }
-
-          .sport-name {
-            font-family: var(--display);
-            font-size: 1.08rem;
-            font-weight: 700;
-          }
-
-          .sport-short {
-            font-size: 0.85rem;
-            color: #2f333a;
-            line-height: 1.42;
-          }
-
-          .sport-why {
-            margin-top: auto;
-            background: rgba(255, 255, 255, 0.72);
-            border: 1.5px solid #1f2328;
-            border-radius: 12px;
-            padding: 10px 11px;
-            font-size: 0.82rem;
-            line-height: 1.44;
-          }
-
-          .sport-why span {
-            display: block;
-            font-family: var(--display);
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 3px;
-          }
-
-          @media (max-width: 640px) {
-            .music-main-row {
-              flex-direction: column;
-              align-items: flex-start;
-            }
-
-            .music-links {
-              margin-left: 0;
-            }
-          }
-
-.hobbies-close {
-  width: 36px;
-  height: 36px;
+.hobbies-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 35, 40, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f2328;
+  font-family: var(--display);
+  font-size: 0.78rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 17, 21, 0.06);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hobbies-back-btn:hover {
+  background: #ffffff;
+  transform: translateX(-2px);
+  box-shadow: 0 6px 16px rgba(15, 17, 21, 0.1);
+}
+
+.hobbies-detail-sub {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: #4c5662;
+  margin-top: 4px;
+}
+
+.hobby-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* DRAWING STUDIO (Smooth & soft borders) */
+.draw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 17, 21, 0.06);
+}
+
+.draw-tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.draw-tool-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  background: #f8fafc;
+  color: #1f2328;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.draw-tool-btn:hover:not(:disabled),
+.draw-tool-btn.active {
+  background: #ffe08a;
+  border-color: rgba(31, 35, 40, 0.22);
+  transform: translateY(-1px);
+}
+
+.draw-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.draw-swatch {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 2px solid #1f2328;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 4px rgba(15, 17, 21, 0.18);
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.draw-swatch.active {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #1f2328;
+}
+
+.draw-size-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: 0.76rem;
+  color: #1f2328;
+}
+
+.draw-size-label input[type='range'] {
+  width: 82px;
+  accent-color: #ff6898;
+  cursor: pointer;
+}
+
+.draw-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0;
+  background: #2ed8a7;
+  color: #0f2922;
+  font-family: var(--display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(46, 216, 167, 0.28);
+  transition: transform 0.16s ease;
+}
+
+.draw-download-btn:hover {
+  transform: translateY(-1px);
+}
+
+.draw-canvas-wrap {
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(15, 17, 21, 0.07);
+}
+
+.draw-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* SCATTERED CANVAS (Gaming & Sports: open organic layout, logo + name only) */
+.scatter-canvas {
+  position: relative;
+  min-height: 330px;
+  width: 100%;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(31, 35, 40, 0.06);
+  box-shadow: inset 0 1px 10px rgba(15, 17, 21, 0.02);
+  overflow: hidden;
+}
+
+.scatter-canvas.sports-canvas {
+  min-height: 270px;
+}
+
+.scatter-token {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: #202432;
+  cursor: pointer;
+  user-select: none;
+  padding: 6px;
+}
+
+.scatter-sport {
+  cursor: default;
+}
+
+.scatter-logo-circle {
+  width: 66px;
+  height: 66px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(15, 17, 21, 0.08);
+  transition: box-shadow 0.22s ease;
+}
+
+.scatter-logo-circle.scatter-logo-lg {
+  width: 78px;
+  height: 78px;
+  border-radius: 26px;
+}
+
+.scatter-token:hover .scatter-logo-circle {
+  box-shadow: 0 16px 32px rgba(15, 17, 21, 0.14);
+}
+
+.scatter-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--display);
+  font-size: 0.9rem;
+  color: #202432;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.scatter-sport-svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.scatter-fav-pill {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #78350f;
+}
+
+/* MUSIC PLAYER (Smooth soft glass/card surfaces) */
+.music-playlist-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.music-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f2328;
+  font-family: var(--display);
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 17, 21, 0.05);
+  transition: background-color 0.2s ease, transform 0.16s ease;
+}
+
+.music-tab.active {
+  background: #a7f3d0;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.music-player-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(15, 17, 21, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.music-main-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.music-cover {
+  width: 92px;
+  height: 92px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 10px 22px rgba(15, 17, 21, 0.14);
+}
+
+.music-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.music-spin {
+  animation: tileSpin 5s linear infinite;
+}
+
+.music-info {
+  min-width: 0;
+}
+
+.music-album {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6f7e90;
+}
+
+.music-song-title {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  margin: 2px 0;
+}
+
+.music-artist {
+  font-size: 0.86rem;
+  color: #4c5662;
+  font-weight: 600;
+}
+
+.music-mood {
+  font-size: 0.82rem;
+  color: #4c5662;
+  margin-top: 5px;
+}
+
+.music-source-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.music-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-time {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #4c5662;
+  min-width: 36px;
+}
+
+.music-seek {
+  flex: 1;
+  accent-color: #1f2328;
+  cursor: pointer;
+}
+
+.music-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-ctrl-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 35, 40, 0.12);
   background: #ffffff;
   color: #1f2328;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 3px 3px 0 #1f2328;
+  transition: background-color 0.2s ease;
+}
+
+.music-ctrl-btn:hover {
+  background: #f1f5f9;
+}
+
+.music-play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  color: #1f2328;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(15, 17, 21, 0.14);
+}
+
+.music-links {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.music-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  background: #f8fafc;
+  color: #1f2328;
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.music-notice {
+  font-size: 0.8rem;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 8px 11px;
+  border-radius: 10px;
+}
+
+.music-lyrics-box {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(15, 17, 21, 0.05);
+}
+
+.music-lyrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--display);
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.music-lrc-toggle,
+.music-save-lrc {
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  background: #fef9c3;
+  color: #1f2328;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--display);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.music-lrc-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.music-lrc-editor textarea {
+  width: 100%;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.music-lyrics-lines {
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.music-lyric-line {
+  font-size: 0.88rem;
+  color: #6f7e90;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.music-lyric-line.active {
+  color: #1f2328;
+  font-weight: 700;
+  transform: translateX(4px);
+}
+
+.music-lyrics-empty {
+  font-size: 0.83rem;
+  color: #4c5662;
+  line-height: 1.45;
+}
+
+/* PHILOSOPHY (Only 3 highlighter marker names in minimal list format) */
+.philo-minimal-wrap {
+  padding: 18px 8px 10px;
+}
+
+.philo-marker-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.philo-marker-item {
+  width: 100%;
+}
+
+.philo-highlighter {
+  position: relative;
+  display: inline-block;
+  padding: 5px 18px;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  color: #1c1e24;
+  line-height: 1.3;
+  z-index: 1;
+}
+
+.philo-highlighter::before {
+  content: '';
+  position: absolute;
+  inset: 2px -4px 1px -2px;
+  background: var(--hl-color, #fef08a);
+  border-radius: 10px 6px 12px 5px;
+  transform: rotate(var(--hl-tilt, -0.8deg));
+  z-index: -1;
+  opacity: 0.92;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.philo-marker-item:hover .philo-highlighter::before {
+  transform: rotate(0deg) scale(1.03);
+  opacity: 1;
+}
+
+/* PSYCHOLOGY FAQ (Minimal 3-question expandable accordion) */
+.psych-faq-wrap {
+  padding: 6px 2px;
+}
+
+.psych-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.psych-faq-item {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 17, 21, 0.04);
+  overflow: hidden;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.psych-faq-item.open {
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(15, 17, 21, 0.07);
+}
+
+.psych-faq-q {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  font-family: var(--display);
+  font-size: 1rem;
+  color: #202432;
+  cursor: pointer;
+}
+
+.psych-faq-chevron {
+  flex: none;
+  color: #6f7e90;
+  transition: transform 0.25s ease;
+}
+
+.psych-faq-item.open .psych-faq-chevron {
+  transform: rotate(180deg);
+  color: #0a78f5;
+}
+
+.psych-faq-a-wrap {
+  overflow: hidden;
+}
+
+.psych-faq-a {
+  padding: 0 18px 16px;
+  font-family: var(--body);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #4c5662;
+}
+
+@media (max-width: 640px) {
+  .music-main-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .music-links {
+    margin-left: 0;
+  }
+
+  .scatter-canvas,
+  .scatter-canvas.sports-canvas {
+    min-height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px 16px;
+    padding: 20px 12px;
+  }
+
+  .scatter-token {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+  }
+}
+
+.hobbies-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 35, 40, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  color: #1f2328;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 17, 21, 0.06);
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 

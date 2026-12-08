@@ -1,59 +1,45 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
-import { PSYCHOLOGY_INTRO, PSYCHOLOGY_TOPICS } from './hobbiesData';
+import { ChevronDown } from 'lucide-react';
+import { PSYCHOLOGY_FAQS } from './hobbiesData';
 
 export default function PsychologyModal() {
-  const [activeTopicId, setActiveTopicId] = useState(PSYCHOLOGY_TOPICS[0].id);
-  const activeTopic =
-    PSYCHOLOGY_TOPICS.find((t) => t.id === activeTopicId) || PSYCHOLOGY_TOPICS[0];
+  const [openId, setOpenId] = useState(PSYCHOLOGY_FAQS[0].id);
 
   return (
-    <div className="hobby-detail-body psych-panel">
-      <div className="psych-reading-card">
-        <h4 className="psych-heading">Why Do People Think, Feel &amp; Behave the Way They Do?</h4>
-        <p className="psych-intro">{PSYCHOLOGY_INTRO}</p>
-      </div>
-
-      <div className="psych-topics-label">Explore a topic to see how it plays out in real life:</div>
-      <div className="psych-chips" role="tablist" aria-label="Psychology topics">
-        {PSYCHOLOGY_TOPICS.map((topic) => {
-          const isSelected = topic.id === activeTopic.id;
+    <div className="hobby-detail-body psych-faq-wrap">
+      <div className="psych-faq-list">
+        {PSYCHOLOGY_FAQS.map((faq) => {
+          const isOpen = openId === faq.id;
           return (
-            <button
-              key={topic.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              className={`psych-chip ${isSelected ? 'active' : ''}`}
-              onClick={() => setActiveTopicId(topic.id)}
-            >
-              {topic.title}
-            </button>
+            <div key={faq.id} className={`psych-faq-item ${isOpen ? 'open' : ''}`}>
+              <button
+                type="button"
+                className="psych-faq-q"
+                onClick={() => setOpenId((prev) => (prev === faq.id ? null : faq.id))}
+                aria-expanded={isOpen}
+              >
+                <span>{faq.question}</span>
+                <ChevronDown size={17} className="psych-faq-chevron" />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    className="psych-faq-a-wrap"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <p className="psych-faq-a">{faq.answer}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           );
         })}
       </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeTopic.id}
-          className="psych-detail-card"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22 }}
-        >
-          <div className="psych-detail-title">
-            <Sparkles size={16} color="#0a78f5" />
-            <span>{activeTopic.title}</span>
-          </div>
-          <p className="psych-detail-summary">{activeTopic.summary}</p>
-          <div className="psych-example-box">
-            <strong>Real-Life Example</strong>
-            <p>{activeTopic.example}</p>
-          </div>
-        </motion.div>
-      </AnimatePresence>
     </div>
   );
 }
