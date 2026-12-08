@@ -77,7 +77,10 @@ export default function MusicPlayerModal() {
             )}&entity=song&limit=5`
           );
           const data = await res.json();
-          const match = (data?.results || []).find((r) => r.previewUrl);
+          const results = data?.results || [];
+          const match =
+            results.find((r) => r.previewUrl && !/lofi|jhankar|slowed|reverb/i.test(r.trackName || '')) ||
+            results.find((r) => r.previewUrl);
           return [
             item.id,
             {
@@ -219,27 +222,34 @@ export default function MusicPlayerModal() {
         {/* 3D COVER-FLOW CAROUSEL */}
         <div className="cf-carousel">
           {FAVORITE_SONGS.map((item, idx) => {
-            const offset = idx - activeIndex;
+            const total = FAVORITE_SONGS.length;
+            let offset = idx - activeIndex;
+            if (total > 2) {
+              if (offset > total / 2) offset -= total;
+              else if (offset < -total / 2) offset += total;
+            }
+            const absOffset = Math.abs(offset);
             const isCenter = offset === 0;
             const itemMeta = trackMeta[item.id] || {};
-            const xOffset = offset * (isCompact ? 98 : 138);
+            const xOffset = offset * (isCompact ? 82 : 114);
+            const cardScale = isCenter ? 1 : Math.max(0.7, 1 - absOffset * 0.14);
 
             return (
               <motion.button
                 key={item.id}
                 type="button"
                 className={`cf-card ${isCenter ? 'is-active' : ''}`}
-                style={{ zIndex: isCenter ? 10 : 4 }}
+                style={{ zIndex: 10 - absOffset }}
                 initial={false}
                 animate={{
                   x: xOffset,
-                  scale: isCenter ? 1 : 0.84,
-                  rotateY: isCenter ? 0 : offset * -14,
-                  opacity: isCenter ? 1 : 0.86,
+                  scale: cardScale,
+                  rotateY: isCenter ? 0 : Math.max(-24, Math.min(24, offset * -12)),
+                  opacity: absOffset > 2 ? 0 : Math.max(0.72, 1 - absOffset * 0.1),
                 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                 whileHover={{
-                  scale: isCenter ? 1.02 : 0.89,
+                  scale: isCenter ? 1.02 : cardScale + 0.04,
                   y: isCenter ? -3 : -2,
                 }}
                 whileTap={{ scale: 0.96 }}
