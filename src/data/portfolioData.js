@@ -9,7 +9,6 @@ export const ASSETS = {
   hero: {
     underline: '/assets/hero/underline.svg',
     glow: '/assets/hero/glow.webp',
-    handleCap: '/assets/hero/handle-cap.svg',
     cards: [
       {
         id: 'code',
@@ -40,10 +39,6 @@ export const ASSETS = {
   icons: {
     tools: '/assets/work/icons/tools.svg',
     tree: '/assets/work/icons/tree.svg',
-  },
-  footer: {
-    folder: '/assets/footer/folder.svg',
-    clip: '/assets/footer/clip.webp',
   },
 };
 

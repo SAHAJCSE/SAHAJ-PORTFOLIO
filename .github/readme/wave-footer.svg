@@ -1,0 +1,19 @@
+<svg width="100%" viewBox="0 0 920 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated footer wave">
+  <defs>
+    <clipPath id="waveClip">
+      <rect x="0" y="0" width="920" height="96" rx="16" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#waveClip)">
+    <rect x="0" y="0" width="920" height="96" fill="#0d0e10" />
+    <path d="M-120,42 C80,10 240,74 440,42 C640,10 800,74 1040,42 L1040,110 L-120,110 Z" fill="#ff6898" opacity="0.24">
+      <animateTransform attributeName="transform" type="translate" values="0,0; -140,0; 0,0" dur="9s" repeatCount="indefinite" />
+    </path>
+    <path d="M-140,56 C100,82 280,22 480,54 C680,86 860,26 1060,54 L1060,110 L-140,110 Z" fill="#2ed8a7" opacity="0.22">
+      <animateTransform attributeName="transform" type="translate" values="-80,0; 60,0; -80,0" dur="7s" repeatCount="indefinite" />
+    </path>
+    <text x="460" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="1.8">
+      BUILT BY SAHAJ  ·  SAHAJCSE  ·  © 2026
+    </text>
+  </g>
+</svg>

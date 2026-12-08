@@ -1,0 +1,66 @@
+<svg width="100%" viewBox="0 0 920 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sahaj Interactive Portfolio Animated Banner">
+  <defs>
+    <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#ffffff" fill-opacity="0.12" />
+    </pattern>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6898">
+        <animate attributeName="stop-color" values="#ff6898;#ffc745;#2ed8a7;#64aeff;#ff6898" dur="8s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="50%" stop-color="#ffc745">
+        <animate attributeName="stop-color" values="#ffc745;#2ed8a7;#64aeff;#ff6898;#ffc745" dur="8s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" stop-color="#2ed8a7">
+        <animate attributeName="stop-color" values="#2ed8a7;#64aeff;#ff6898;#ffc745;#2ed8a7" dur="8s" repeatCount="indefinite" />
+      </stop>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="8" y="8" width="904" height="224" rx="22" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect x="8" y="8" width="904" height="224" rx="22" fill="#0d0e10" />
+    <rect x="8" y="8" width="904" height="224" fill="url(#dotGrid)" />
+
+    <!-- Animated floating playful shapes -->
+    <circle cx="110" cy="64" r="10" fill="#ff6898" opacity="0.88">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 8,-10; 0,0" dur="5s" repeatCount="indefinite" />
+    </circle>
+    <rect x="780" y="54" width="16" height="16" rx="4" fill="#ffc745" opacity="0.9">
+      <animateTransform attributeName="transform" type="rotate" values="0 788 62; 180 788 62; 360 788 62" dur="10s" repeatCount="indefinite" />
+    </rect>
+    <circle cx="826" cy="172" r="14" fill="#2ed8a7" opacity="0.85">
+      <animateTransform attributeName="transform" type="translate" values="0,0; -10,8; 0,0" dur="6s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="152" cy="182" r="7" fill="#64aeff" opacity="0.9">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 6,7; 0,0" dur="4.5s" repeatCount="indefinite" />
+    </circle>
+
+    <!-- Live pill badge -->
+    <rect x="366" y="34" width="188" height="26" rx="13" fill="#181b21" stroke="#2f3540" stroke-width="1.2" />
+    <circle cx="384" cy="47" r="4" fill="#2ed8a7">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
+    </circle>
+    <text x="468" y="51" text-anchor="middle" fill="#d1d5db" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4">
+      REACT · VITE · MOTION
+    </text>
+
+    <!-- BIG TITLE -->
+    <text x="460" y="122" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" letter-spacing="1">
+      SAHAJ PORTFOLIO
+    </text>
+
+    <!-- Animated underline stroke -->
+    <path d="M 235 142 Q 460 128 685 142" fill="none" stroke="url(#accentGrad)" stroke-width="5" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="460">
+      <animate attributeName="stroke-dashoffset" values="460;0;0;460" keyTimes="0;0.3;0.85;1" dur="5.5s" repeatCount="indefinite" />
+    </path>
+
+    <!-- SMALL SUBTITLE -->
+    <text x="460" y="178" text-anchor="middle" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.5" letter-spacing="2.2">
+      DESIGNER &amp; BUILDER  ·  INTERACTIVE SCRAPBOOK  ·  AI &amp; WEB
+    </text>
+  </g>
+
+  <rect x="8" y="8" width="904" height="224" rx="22" fill="none" stroke="#2a2f38" stroke-width="2" />
+</svg>
