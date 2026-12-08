@@ -1792,7 +1792,129 @@ body.paused .dot {
   gap: 14px;
 }
 
-/* DRAWING STUDIO (Smooth & soft borders) */
+/* DRAWING STUDIO (Smooth & soft borders + Mandala Art Try) */
+.draw-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.draw-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(31, 35, 40, 0.05);
+}
+
+.draw-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4c5662;
+  font-family: var(--display);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.draw-mode-tab:hover {
+  color: #1f2328;
+}
+
+.draw-mode-tab.active {
+  background: #ffffff;
+  color: #1f2328;
+  box-shadow: 0 2px 8px rgba(15, 17, 21, 0.1);
+}
+
+.draw-mode-tab.mandala.active {
+  background: linear-gradient(135deg, #8b6cf6 0%, #ff5c8a 100%);
+  color: #ffffff;
+}
+
+.mandala-template-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mandala-tpl-btn,
+.mandala-sym-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  background: #ffffff;
+  color: #3f4754;
+  font-family: var(--body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mandala-tpl-btn:hover,
+.mandala-sym-btn:hover {
+  border-color: rgba(139, 108, 246, 0.45);
+  color: #1f2328;
+}
+
+.mandala-tpl-btn.active {
+  background: #f3efff;
+  border-color: #8b6cf6;
+  color: #5b3cc4;
+  font-weight: 600;
+}
+
+.mandala-sym-btn.active {
+  background: #fff0f5;
+  border-color: #ff5c8a;
+  color: #c82455;
+  font-weight: 600;
+}
+
+.draw-color-picker {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(31, 35, 40, 0.22);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  background: conic-gradient(#ff2d6a, #ffc845, #2ed8a7, #0a78f5, #9333ea, #ff2d6a);
+}
+
+.draw-color-picker input[type='color'] {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mandala-hint {
+  margin: 8px 2px 0;
+  font-family: var(--body);
+  font-size: 0.84rem;
+  color: #5a6472;
+}
+
+.draw-canvas.is-bucket {
+  cursor: cell;
+}
+
 .draw-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -2030,19 +2152,18 @@ body.paused .dot {
   color: #78350f;
 }
 
-/* COVER-FLOW LIQUID-GLASS MUSIC PLAYER */
+/* COVER-FLOW LIQUID-GLASS MUSIC PLAYER (Cream-White Canvas + Transparent Liquid Glass) */
 .cf-music-stage {
   position: relative;
   border-radius: 22px;
-  padding: 26px 18px 18px;
-  color: #ffffff;
+  padding: 20px 14px 16px;
+  background: transparent;
+  color: #1f2328;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  overflow: hidden;
-  box-shadow: 0 20px 44px rgba(15, 17, 21, 0.22);
-  transition: background 0.55s ease;
+  overflow: visible;
 }
 
 .cf-carousel {
@@ -2060,14 +2181,14 @@ body.paused .dot {
   height: 248px;
   border-radius: 22px;
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   background: #14161a;
   padding: 0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   text-align: center;
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 22px 42px rgba(20, 24, 34, 0.22);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -2108,7 +2229,7 @@ body.paused .dot {
 .cf-card-artist {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2116,12 +2237,14 @@ body.paused .dot {
 
 .cf-glass-drawer {
   width: min(560px, 100%);
-  border-radius: 16px;
-  padding: 12px 15px;
-  background: rgba(15, 17, 22, 0.56);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.3) 100%);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 28px rgba(20, 24, 34, 0.08);
+  color: #1f2328;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -2137,7 +2260,7 @@ body.paused .dot {
 
 .cf-source-status {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.76);
+  color: #5a6472;
 }
 
 .cf-drawer-actions {
@@ -2152,34 +2275,36 @@ body.paused .dot {
   gap: 5px;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  border: 1px solid rgba(31, 35, 40, 0.12);
+  background: rgba(255, 255, 255, 0.65);
+  color: #1f2328;
   font-size: 0.76rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.16s ease;
 }
 
 .cf-drawer-chip:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateY(-1px);
 }
 
 .cf-drawer-note {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: #4c5662;
   line-height: 1.45;
 }
 
 .cf-drawer-note a {
-  color: #fde68a;
+  color: #b1263d;
+  font-weight: 600;
 }
 
 .cf-drawer-error {
   margin-top: 8px;
   font-size: 0.76rem;
-  color: #fde68a;
+  color: #b1263d;
 }
 
 .cf-lrc-editor {
@@ -2191,9 +2316,9 @@ body.paused .dot {
 .cf-lrc-editor textarea {
   width: 100%;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(0, 0, 0, 0.35);
-  color: #ffffff;
+  border: 1px solid rgba(31, 35, 40, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1f2328;
   padding: 8px;
   font-family: monospace;
   font-size: 0.78rem;
@@ -2209,17 +2334,17 @@ body.paused .dot {
 
 .cf-lyric-line {
   font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.56);
+  color: #6b7280;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .cf-lyric-line.active {
-  color: #ffffff;
+  color: #1f2328;
   font-weight: 700;
   transform: translateX(4px);
 }
 
-/* FLOATING LIQUID-GLASS BOTTOM DOCK */
+/* FLOATING TRANSPARENT LIQUID-GLASS BOTTOM DOCK */
 .cf-dock {
   width: 100%;
   display: flex;
@@ -2228,11 +2353,14 @@ body.paused .dot {
   gap: 12px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 100%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(31, 35, 40, 0.05),
+    0 14px 36px rgba(20, 24, 34, 0.1);
 }
 
 .cf-dock-transport,
@@ -2249,18 +2377,18 @@ body.paused .dot {
   border-radius: 50%;
   border: 0;
   background: transparent;
-  color: #ffffff;
+  color: #1f2328;
   display: grid;
   place-items: center;
   cursor: pointer;
-  opacity: 0.9;
+  opacity: 0.82;
   transition: background-color 0.2s ease, transform 0.16s ease, opacity 0.2s ease;
 }
 
 .cf-icon-btn:hover,
 .cf-icon-btn.active {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(31, 35, 40, 0.08);
   transform: scale(1.06);
 }
 
@@ -2274,8 +2402,11 @@ body.paused .dot {
   gap: 10px;
   padding: 6px 10px 8px;
   border-radius: 14px;
-  background: rgba(12, 14, 18, 0.54);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(31, 35, 40, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   overflow: hidden;
 }
 
@@ -2305,7 +2436,7 @@ body.paused .dot {
 .cf-now-title {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #ffffff;
+  color: #1f2328;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2313,7 +2444,7 @@ body.paused .dot {
 
 .cf-now-artist {
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.68);
+  color: #5a6472;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2330,13 +2461,13 @@ body.paused .dot {
 .cf-mini-time {
   font-family: monospace;
   font-size: 0.66rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: #4c5662;
 }
 
 .cf-mini-more {
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.82);
+  color: #1f2328;
   display: grid;
   place-items: center;
   padding: 2px;
@@ -2349,12 +2480,12 @@ body.paused .dot {
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(31, 35, 40, 0.1);
 }
 
 .cf-mini-progress-fill {
   height: 100%;
-  background: #ffffff;
+  background: #1f2328;
   transition: width 0.1s linear;
 }
 
@@ -2771,14 +2902,14 @@ body.paused .dot {
 }
 
 .edu-logo-ring {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 1.5px solid var(--line);
   background: #ffffff;
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: 2px;
   overflow: hidden;
   flex: none;
   box-shadow: 0 2px 8px rgba(15, 17, 21, 0.05);
@@ -3436,13 +3567,18 @@ body.paused .dot {
                     inset: 0;
                     z-index: 140;
                     pointer-events: none;
+                    background: transparent;
                   }
 
                   .pixelated-image-card.pixel-theme-stage {
+                    position: fixed;
+                    inset: 0;
                     width: 100vw;
+                    height: 100vh;
                     height: 100dvh;
                     max-width: none;
                     border-radius: 0;
+                    background: transparent;
                     pointer-events: none;
                   }
 

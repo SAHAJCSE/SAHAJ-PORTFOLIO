@@ -196,10 +196,6 @@ export default function MusicPlayerModal() {
   }
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const stageBg =
-    activeIndex === 0
-      ? 'radial-gradient(circle at 50% 35%, #d68516 0%, #8f4e08 55%, #492504 100%)'
-      : 'radial-gradient(circle at 50% 35%, #be496e 0%, #6f223e 55%, #310e1d 100%)';
 
   return (
     <div className="hobby-detail-body">
@@ -219,7 +215,7 @@ export default function MusicPlayerModal() {
         onChange={handleLocalFile}
       />
 
-      <div className="cf-music-stage" style={{ background: stageBg }}>
+      <div className="cf-music-stage">
         {/* 3D COVER-FLOW CAROUSEL */}
         <div className="cf-carousel">
           {FAVORITE_SONGS.map((item, idx) => {

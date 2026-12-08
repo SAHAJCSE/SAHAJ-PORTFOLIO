@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowLeft } from 'lucide-react';
 import DrawingStudioModal from './hobbies/DrawingStudioModal';
@@ -12,7 +13,8 @@ const HOBBIES = [
   {
     id: 'drawing',
     title: 'Drawing',
-    note: 'Sketching ideas & characters.',
+    note: 'Sketching ideas & Mandala color art.',
+    folderImage: '/assets/hobbies/drawing-folder.png',
     bg: '#ff6898',
     backBg: '#e2497d',
     bevel: '#da3f73',
@@ -55,6 +57,7 @@ const HOBBIES = [
     id: 'sports',
     title: 'Sports',
     note: 'Energy, competition & teamwork.',
+    folderImage: '/assets/hobbies/sports-folder.png',
     bg: '#ff9347',
     backBg: '#df7428',
     bevel: '#cc641c',
@@ -255,7 +258,7 @@ export default function HobbiesModal({ open, onClose }) {
 
   const activeMeta = HOBBIES.find((h) => h.id === selectedHobby) || null;
 
-  return (
+  const modalTree = (
     <AnimatePresence>
       {open && (
         <motion.div
@@ -433,4 +436,7 @@ export default function HobbiesModal({ open, onClose }) {
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return modalTree;
+  return createPortal(modalTree, document.body);
 }

@@ -93,10 +93,16 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
           ov.style.clipPath = '';
           onCompleteRef.current?.();
         })
-        .catch(() => { });
+        .catch(() => {
+          if (!cancelled) onCompleteRef.current?.();
+        });
 
       return () => {
         cancelled = true;
+        ov.getAnimations().forEach((a) => a.cancel());
+        ovt.getAnimations().forEach((a) => a.cancel());
+        ov.style.clipPath = '';
+        ov.style.opacity = '';
       };
     }
 
@@ -145,12 +151,20 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
         ov.style.clipPath = '';
         onCompleteRef.current?.();
       })
-      .catch(() => { });
+      .catch(() => {
+        if (!cancelled) onCompleteRef.current?.();
+      });
 
     return () => {
       cancelled = true;
+      ov.getAnimations().forEach((a) => a.cancel());
+      ovt.getAnimations().forEach((a) => a.cancel());
+      ov.style.clipPath = '';
+      ov.style.opacity = '';
     };
   }, [wipeState]);
+
+  if (!wipeState) return null;
 
   const variantClass =
     wipeState?.variant === 'light'
