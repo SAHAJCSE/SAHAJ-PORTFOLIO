@@ -239,6 +239,33 @@ export const SIDEQUEST_TILES = [
   },
 ];
 
+export const EDUCATION_ITEMS = [
+  {
+    id: 'chitkara-cse',
+    institution: 'Chitkara University',
+    subtitle: 'Bachelor of Engineering in Computer Science & Engineering (B.E. CSE)',
+    period: '2025 – 2029',
+    badge: 'cu',
+    url: 'https://www.chitkara.edu.in/',
+  },
+  {
+    id: 'kv-sirsa-12',
+    institution: 'Kendriya Vidyalaya No. 1, A.F.S. Sirsa',
+    subtitle: 'Class XII — Senior Secondary (Air Force Station)',
+    period: '2024 – 2025',
+    badge: 'kvs',
+    url: 'https://no1sirsa.kvs.ac.in/',
+  },
+  {
+    id: 'kv-sirsa-10',
+    institution: 'Kendriya Vidyalaya No. 1, A.F.S. Sirsa',
+    subtitle: 'Class X — Secondary School (Air Force Station)',
+    period: '2023 – 2024',
+    badge: 'kvs',
+    url: 'https://no1sirsa.kvs.ac.in/',
+  },
+];
+
 export const EXPERIENCE_ROWS = [
   { role: 'Your latest role', company: 'Company', year: '2026' },
   { role: 'Your previous role', company: 'Company', year: '2025' },

@@ -1465,124 +1465,106 @@ body.paused .dot {
   opacity: 1;
 }
 
-.ph-card-hobbies {
-  border: 2px solid #1f2328;
-  background: #ffd84a;
+/* ABOUT PAGE HOBBIES FOLDER BUTTON */
+.ph-folder-btn {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  overflow: visible;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.ph-folder-btn:hover {
+  transform: translateY(-4px) rotate(-1.2deg) scale(1.02);
+}
+
+.ph-folder-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  filter: drop-shadow(0 8px 14px rgba(20, 24, 34, 0.14));
+}
+
+.ph-folder-papers {
+  position: absolute;
+  top: 20px;
+  left: 14px;
+  right: 14px;
+  height: 22px;
+  display: flex;
+  gap: 5px;
+  z-index: 1;
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.ph-folder-papers i {
+  flex: 1;
+  height: 100%;
+  border-radius: 6px 6px 0 0;
+  border: 1.5px solid #1f2328;
+  display: block;
+}
+
+.ph-folder-btn:hover .ph-folder-papers {
+  transform: translateY(-6px);
+}
+
+.ph-folder-front {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 26px;
+  min-height: 126px;
+  border-radius: 16px;
+  background: #ffc745;
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-family: var(--display);
   color: #1f2328;
+  box-shadow: inset 0 -5px 0 #d69815, 0 8px 18px -6px rgba(20, 24, 34, 0.22);
+}
 
-  /* ABOUT PAGE HOBBIES FOLDER BUTTON */
-  .ph-folder-btn {
-    position: relative;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    cursor: pointer;
-    box-shadow: 5px 5px 0 #1f2328;
-    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.25s ease;
-    min-height: 152px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    text-align: left;
-    overflow: visible;
-    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
+.ph-folder-stitch {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
 
-  .ph-card-hobbies:hover {
-    transform: rotate(-2deg) translateY(-4px) scale(1.03);
-    box-shadow: 8px 8px 0 #1f2328;
+.ph-folder-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
 
-    .ph-folder-btn:hover {
-      transform: translateY(-4px) rotate(-1.2deg) scale(1.02);
-    }
-
-    .hobbies-btn-inner {
-      .ph-folder-back {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-        z-index: 0;
-        filter: drop-shadow(0 8px 14px rgba(20, 24, 34, 0.14));
-      }
-
-      .ph-folder-papers {
-        position: absolute;
-        top: 20px;
-        left: 14px;
-        right: 14px;
-        height: 22px;
-        display: flex;
-        gap: 5px;
-        z-index: 1;
-        transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
-      }
-
-      .ph-folder-papers i {
-        flex: 1;
-        height: 100%;
-        border-radius: 6px 6px 0 0;
-        border: 1.5px solid #1f2328;
-        display: block;
-      }
-
-      .ph-folder-btn:hover .ph-folder-papers {
-        transform: translateY(-6px);
-      }
-
-      .ph-folder-front {
-        position: relative;
-        z-index: 2;
-        width: 100%;
-        margin-top: 26px;
-        min-height: 126px;
-        border-radius: 16px;
-        background: #ffc745;
-        padding: 16px 16px 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 4px;
-        font-family: var(--display);
-        color: #1f2328;
-        box-shadow: inset 0 -5px 0 #d69815, 0 8px 18px -6px rgba(20, 24, 34, 0.22);
-      }
-
-      .hobbies-btn-inner strong {
-        font-size: 1.05rem;
-        font-weight: 400;
-
-        .ph-folder-stitch {
-          position: absolute;
-          top: 6px;
-          left: 10px;
-          right: 10px;
-          height: 1px;
-          border-top: 1.5px dashed rgba(255, 255, 255, 0.65);
-          pointer-events: none;
-        }
-
-        .hobbies-btn-inner small {
-          .ph-folder-title {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-          }
-
-          .ph-folder-sub {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-family: 'Caveat', cursive;
-            font-size: 1.05rem;
-            opacity: 0.85;
-            color: #ffffff;
-            opacity: 0.96;
-          }
+.ph-folder-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  color: #ffffff;
+  opacity: 0.96;
+}
 
           /* DOODLE HOBBIES POPUP MODAL */
           .hobbies-backdrop {
@@ -2535,204 +2517,54 @@ body.paused .dot {
             }
           }
 
-          .hm-doodle {
-            position: absolute;
-            font-size: 1.45rem;
-            color: #ff2d6a;
-            pointer-events: none;
-            animation: doodleFloat 3.4s ease-in-out infinite;
-          }
+.hobbies-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #1f2328;
+  background: #ffffff;
+  color: #1f2328;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1f2328;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
 
-          .hm-star-tl {
-            top: 12px;
-            left: 16px;
-          }
+.hobbies-close:hover {
+  background: #ffe0ea;
+  transform: rotate(90deg) scale(1.06);
+}
 
-          .hm-star-br {
-            bottom: 12px;
-            right: 18px;
-            color: #0a78f5;
-            animation-delay: 1.4s;
-          }
+@media (max-width: 640px) {
+  .hobbies-backdrop {
+    padding: 12px;
+  }
 
-          @keyframes doodleFloat {
+  .hobbies-folder-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 
-            0%,
-            100% {
-              transform: translateY(0) rotate(0deg);
-            }
+  .hobbies-modal {
+    max-height: 88dvh;
+    padding: 20px 16px 22px;
+    border-radius: 20px;
+  }
 
-            50% {
-              transform: translateY(-5px) rotate(14deg);
-            }
-          }
+  .hobbies-title {
+    font-size: 2.25rem;
+  }
 
-          .hobbies-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: 22px;
-          }
+  .hobby-folder-card {
+    min-height: 158px;
+  }
 
-          .hobbies-title {
-            font-family: 'Caveat', cursive;
-            font-size: 2.7rem;
-            line-height: 1;
-            color: #1f2328;
-          }
-
-          .hobbies-underline {
-            width: 150px;
-            height: 12px;
-            display: block;
-            margin-top: 2px;
-          }
-
-          .hobbies-close {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid #1f2328;
-            background: #ffffff;
-            color: #1f2328;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            box-shadow: 3px 3px 0 #1f2328;
-            transition: transform 0.2s ease, background-color 0.2s ease;
-          }
-
-          .hobbies-close:hover {
-            background: #ffe0ea;
-            transform: rotate(90deg) scale(1.06);
-          }
-
-          .hobbies-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-          }
-
-          .hobby-card {
-            border: 2px solid #1f2328;
-            border-radius: 16px;
-            padding: 18px 14px 16px;
-            color: #1f2328;
-            box-shadow: 5px 5px 0 #1f2328;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            cursor: pointer;
-            transition: box-shadow 0.25s ease;
-          }
-
-          .hobby-card:hover {
-            box-shadow: 8px 8px 0 #1f2328;
-          }
-
-          .hobby-icon-badge {
-            width: 58px;
-            height: 58px;
-            border-radius: 14px;
-            border: 2px solid #1f2328;
-            display: grid;
-            place-items: center;
-            margin-bottom: 12px;
-            transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
-          }
-
-          .hobby-card:hover .hobby-icon-badge {
-            transform: rotate(-8deg) scale(1.12);
-          }
-
-          .hobby-svg {
-            width: 40px;
-            height: 40px;
-            display: block;
-          }
-
-          .hobby-title {
-            font-family: var(--display);
-            font-size: 1rem;
-            font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 4px;
-          }
-
-          .hobby-note {
-            font-family: 'Caveat', cursive;
-            font-size: 1.05rem;
-            line-height: 1.15;
-            color: #1f2328;
-            opacity: 0.88;
-          }
-
-          @media (max-width: 640px) {
-            .hobbies-backdrop {
-              padding: 12px;
-            }
-
-            .hobbies-grid {
-              grid-template-columns: repeat(2, 1fr);
-              gap: 11px;
-
-              .hobbies-folder-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-              }
-
-              .hobbies-modal {
-                max-height: 88dvh;
-                padding: 20px 14px 22px;
-                border-radius: 18px;
-                box-shadow: 7px 7px 0 #1f2328;
-                padding: 20px 16px 22px;
-                border-radius: 20px;
-              }
-
-              .hobbies-title {
-                font-size: 2.15rem;
-                font-size: 2.25rem;
-              }
-
-              .hobby-card {
-                padding: 14px 10px 12px;
-                box-shadow: 4px 4px 0 #1f2328;
-
-                .hobby-folder-card {
-                  min-height: 158px;
-                }
-
-                .hobby-icon-badge {
-                  width: 48px;
-                  height: 48px;
-                  margin-bottom: 9px;
-
-                  .hobby-folder-front {
-                    min-height: 132px;
-                    padding: 14px 16px;
-                  }
-
-                  .hobby-svg {
-                    width: 33px;
-                    height: 33px;
-                  }
-
-                  .hobby-title {
-                    font-size: 0.9rem;
-                  }
-
-                  .hobby-note {
-                    font-size: 0.95rem;
-                  }
-                }
-
-                @media (max-width: 360px) {
-                  .hobbies-grid {
-                    grid-template-columns: 1fr;
-                  }
-                }
+  .hobby-folder-front {
+    min-height: 132px;
+    padding: 14px 16px;
+  }
+}
 
                 .ph-label {
                   position: relative;
@@ -2884,12 +2716,106 @@ body.paused .dot {
                     gap: 10px;
                   }
 
-                  .toolkit-cat-label {
-                    padding-top: 0;
-                  }
-                }
+  .toolkit-cat-label {
+    padding-top: 0;
+  }
+}
 
-                .exp .h {
+/* EDUCATION SECTION (About page, clean crest + school + period rows) */
+.edu-section {
+  grid-column: 1 / 3;
+  border-top: 1px solid var(--line);
+  padding: 36px 40px 40px;
+}
+
+.edu-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+
+.edu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.edu-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.edu-logo-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(15, 17, 21, 0.05);
+}
+
+.edu-logo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.edu-main {
+  min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+}
+
+.edu-school {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.edu-school:hover {
+  color: var(--a600);
+}
+
+.edu-ext {
+  opacity: 0.45;
+  flex: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.edu-school:hover .edu-ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.edu-degree {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.38;
+}
+
+.edu-period {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-size: 0.88rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.exp .h {
                   display: flex;
                   justify-content: space-between;
                   padding: 18px 40px;
@@ -2930,6 +2856,11 @@ body.paused .dot {
                     grid-column: 1;
                   }
 
+                  .edu-section {
+                    grid-column: 1;
+                    padding: 28px 20px 32px;
+                  }
+
                   .exp .h,
                   .exp .row {
                     padding: 14px 20px;
@@ -2963,13 +2894,9 @@ body.paused .dot {
                     object-position: 50% 68%;
                   }
 
-                  .ph-card-hobbies {
-                    min-height: 132px;
-                    padding: 12px;
-
-                    .ph-folder-btn {
-                      min-height: 136px;
-                    }
+  .ph-folder-btn {
+    min-height: 136px;
+  }
 
                     .ph-folder-front {
                       min-height: 112px;
@@ -2984,13 +2911,33 @@ body.paused .dot {
                       font-size: 1.55rem;
                     }
 
-                    .toolkit-pill {
-                      padding: 8px 12px;
-                      font-size: 0.81rem;
-                      gap: 7px;
-                    }
+  .toolkit-pill {
+    padding: 8px 12px;
+    font-size: 0.81rem;
+    gap: 7px;
+  }
 
-                    .exp .h {
+  .edu-section {
+    padding: 24px 16px 28px;
+  }
+
+  .edu-row {
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+  }
+
+  .edu-logo-ring {
+    width: 44px;
+    height: 44px;
+  }
+
+  .edu-period {
+    grid-column: 2;
+    font-size: 0.8rem;
+    margin-top: 2px;
+  }
+
+  .exp .h {
                       padding: 14px 16px;
                     }
 

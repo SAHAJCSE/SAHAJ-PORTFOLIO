@@ -37,10 +37,10 @@ const KNOWLEDGE_BASE = [
     action: { label: 'About Me', page: 'about' },
   },
   {
-    keywords: ['who', 'sahaj', 'about', 'you', 'cse', 'student', 'background', 'bio'],
+    keywords: ['who', 'sahaj', 'about', 'you', 'cse', 'student', 'background', 'bio', 'education', 'school', 'college', 'university', 'chitkara', 'kendriya', 'kv', 'sirsa', '10th', '12th'],
     answer:
-      'I’m **Sahaj** — a Computer Science (CSE) student, product designer, and frontend builder. I love designing and coding AI products, playful web experiments, and thoughtful interfaces. Outside of code, you’ll find me sketching in old notebooks, exploring new places, and helping other students learn.',
-    action: { label: 'About Me', page: 'about' },
+      'I’m **Sahaj** — a B.E. CSE student at **Chitkara University (2025 – 2029)**, product designer, and frontend builder. Before college, I completed my 10th (2023 – 2024) and 12th (2024 – 2025) from **Kendriya Vidyalaya No. 1, Air Force Station Sirsa (A.F.S.)**.',
+    action: { label: 'About Me & Education', page: 'about' },
   },
   {
     keywords: ['skill', 'stack', 'tech', 'code', 'react', 'frontend', 'backend', 'java', 'sql', 'supabase', 'n8n', 'make', 'figma', 'tools', 'language'],

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
-import { ASSETS, EXPERIENCE_ROWS, TOOLKIT_CATEGORIES } from '../data/portfolioData';
+import { Sparkles, ArrowUpRight } from 'lucide-react';
+import { ASSETS, EDUCATION_ITEMS, EXPERIENCE_ROWS, TOOLKIT_CATEGORIES } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
 import ScrollBlurReveal from './ScrollBlurReveal';
 import TechLogo from './TechLogo';
@@ -212,6 +212,61 @@ export default function AboutPage() {
                     </motion.span>
                   ))}
                 </div>
+              </div>
+            ))}
+          </div>
+        </ScrollBlurReveal>
+
+        {/* EDUCATION SECTION */}
+        <ScrollBlurReveal className="edu-section">
+          <h3 className="edu-title">Education</h3>
+
+          <div className="edu-list">
+            {EDUCATION_ITEMS.map((item) => (
+              <div className="edu-row" key={item.id}>
+                <div className="edu-logo-ring" aria-hidden="true">
+                  {item.badge === 'cu' ? (
+                    <svg viewBox="0 0 36 36" className="edu-logo-svg">
+                      <rect x="3" y="3" width="30" height="30" rx="8" fill="#d9232a" />
+                      <path
+                        d="M23.5 12.5 A7.2 7.2 0 1 0 23.5 23.5"
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="23.8" cy="18" r="2.1" fill="#ffffff" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 36 36" className="edu-logo-svg">
+                      <circle cx="18" cy="18" r="15" fill="#fff7ed" stroke="#1e3a8a" strokeWidth="1.6" />
+                      <path
+                        d="M18 7 L27 25 H9 Z"
+                        fill="#f59e0b"
+                        stroke="#1e3a8a"
+                        strokeWidth="1.4"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="18" cy="18.5" r="3" fill="#1e3a8a" />
+                      <path d="M11 27.5 H25" stroke="#dc2626" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                  )}
+                </div>
+
+                <div className="edu-main">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="edu-school"
+                  >
+                    <span>{item.institution}</span>
+                    <ArrowUpRight size={13} className="edu-ext" aria-hidden="true" />
+                  </a>
+                  <div className="edu-degree">{item.subtitle}</div>
+                </div>
+
+                <div className="edu-period">{item.period}</div>
               </div>
             ))}
           </div>
