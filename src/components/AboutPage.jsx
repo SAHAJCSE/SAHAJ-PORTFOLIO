@@ -9,18 +9,59 @@ import HobbiesModal from './HobbiesModal';
 
 export default function AboutPage() {
   const [hobbiesOpen, setHobbiesOpen] = useState(false);
+  const [visitorName, setVisitorName] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return window.localStorage.getItem('portfolio-visitor-name') || '';
+  });
+  const [isFocused, setIsFocused] = useState(false);
+
+  const handleNameChange = (e) => {
+    const val = e.target.value;
+    setVisitorName(val);
+    window.localStorage.setItem('portfolio-visitor-name', val);
+  };
+
+  const trimmedName = visitorName.trim();
 
   return (
     <section className="page show">
       <div className="about">
         <div className="abt">
-          <motion.h2
+          <motion.div
+            className="abt-greeting-wrap"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            Hi there!
-          </motion.h2>
+            <h2 className="abt-greeting-row">
+              <span>Hi</span>
+              <label className="abt-name-box">
+                <span className="abt-name-sizer" aria-hidden="true">
+                  {visitorName}
+                </span>
+                {!visitorName && !isFocused && (
+                  <span className="abt-blink-caret" aria-hidden="true" />
+                )}
+                <input
+                  type="text"
+                  size={1}
+                  className="abt-name-input"
+                  value={visitorName}
+                  onChange={handleNameChange}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  maxLength={20}
+                  aria-label="Write your name here"
+                  autoComplete="given-name"
+                />
+              </label>
+              <span>!</span>
+            </h2>
+            <p className="abt-name-hint">
+              {trimmedName ? `Nice to meet you, ${trimmedName}` : 'Write your name here ↑'}
+            </p>
+          </motion.div>
+
           <motion.div
             className="sign"
             initial={{ opacity: 0, y: 16, rotate: -6 }}

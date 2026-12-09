@@ -14,6 +14,7 @@ import BottomScrollBlur from './components/BottomScrollBlur';
 import SahajAISidebar from './components/SahajAISidebar';
 import CurvedMarquee from './components/CurvedMarquee';
 import NewProjectBanner from './components/NewProjectBanner';
+import SahajPuzzleArena from './components/SahajPuzzleArena';
 
 const PAGES = ['home', 'work', 'sidequests', 'about'];
 
@@ -269,6 +270,8 @@ export default function App() {
         <CurvedMarquee />
 
         <NewProjectBanner onNavigate={handleNavigate} />
+
+        <SahajPuzzleArena showTrigger={page === 'home'} />
 
         <Footer currentPage={page} onNavigate={handleNavigate} />
       </div>
