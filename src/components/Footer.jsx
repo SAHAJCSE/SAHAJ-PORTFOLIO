@@ -158,13 +158,13 @@ export default function Footer({ currentPage, onNavigate }) {
         <span className="footer-copy">Sahaj · © 2026</span>
 
         <nav className="footer-nav" aria-label="Footer navigation">
-          <a href="#work" onClick={(e) => go(e, 'work')}>
+          <a href="/work" onClick={(e) => go(e, 'work')}>
             Work
           </a>
-          <a href="#sidequests" onClick={(e) => go(e, 'sidequests')}>
+          <a href="/sidequests" onClick={(e) => go(e, 'sidequests')}>
             Sidequests
           </a>
-          <a href="#about" onClick={(e) => go(e, 'about')}>
+          <a href="/about" onClick={(e) => go(e, 'about')}>
             About
           </a>
           <button

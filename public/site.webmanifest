@@ -1,0 +1,16 @@
+{
+  "name": "Sahaj – Product Builder, AI Designer & CSE Developer",
+  "short_name": "Sahaj",
+  "description": "Portfolio of Sahaj, a B.E. CSE student at Chitkara University building AI agents, scalable design systems, and interactive React web apps.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf9f5",
+  "theme_color": "#141518",
+  "icons": [
+    {
+      "src": "/assets/brand/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

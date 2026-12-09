@@ -107,7 +107,7 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
               <DoodleWrapper
                 key={item.id}
                 as="a"
-                href={`#${item.id}`}
+                href={`/${item.id}`}
                 doodle={item.doodle}
                 className={currentPage === item.id ? 'on' : ''}
                 onClick={(e) => handleNavClick(e, item.id)}

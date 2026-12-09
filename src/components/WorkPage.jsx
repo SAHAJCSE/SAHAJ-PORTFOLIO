@@ -127,7 +127,7 @@ export default function WorkPage() {
 
   return (
     <section className="page show">
-      <motion.h2
+      <motion.h1
         className="ptitle"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -136,7 +136,7 @@ export default function WorkPage() {
         <img className="ic" src={ASSETS.icons.tools} alt="" aria-hidden="true" />
         Work
         <img className="ic" src={ASSETS.icons.tree} alt="" aria-hidden="true" />
-      </motion.h2>
+      </motion.h1>
 
       <div className="grid">
         {WORK_ITEMS.map((item, idx) => {

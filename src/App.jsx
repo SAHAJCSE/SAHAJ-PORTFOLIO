@@ -16,6 +16,39 @@ import CurvedMarquee from './components/CurvedMarquee';
 
 const PAGES = ['home', 'work', 'sidequests', 'about'];
 
+const PAGE_SEO = {
+  home: {
+    title: 'Sahaj – Product Builder, AI Designer & CSE Developer',
+    description:
+      'Portfolio of Sahaj, a B.E. CSE student at Chitkara University building AI agents, scalable design systems, and React web apps. Explore case studies and work.',
+  },
+  work: {
+    title: 'Work & Case Studies – Sahaj Product Builder & Designer',
+    description:
+      'Explore product design and engineering work by Sahaj: AI taskbar agents, a 9-screen scalable design system case study, and interactive desktop prototypes.',
+  },
+  sidequests: {
+    title: 'Sidequests & Creative Experiments – Sahaj Portfolio',
+    description:
+      'Playful sidequests, 3D illustrations, interactive web toys, sketchbook scans, and tiny game prototypes designed and coded by Sahaj.',
+  },
+  about: {
+    title: 'About Sahaj – Chitkara CSE Student, Toolkit & Story',
+    description:
+      'Learn about Sahaj, B.E. CSE student at Chitkara University, creator of Sonu Diesel Bhatti online, React and AI engineering toolkit, education, and hobbies.',
+  },
+};
+
+function isSearchCrawler() {
+  if (typeof navigator === 'undefined') return false;
+  return (
+    Boolean(navigator.webdriver) ||
+    /bot|crawler|spider|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex/i.test(
+      navigator.userAgent || ''
+    )
+  );
+}
+
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light';
   const saved = window.localStorage.getItem('portfolio-theme');
@@ -23,19 +56,44 @@ function getInitialTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function getInitialPage() {
+function getPageFromLocation() {
   if (typeof window === 'undefined') return 'home';
-  const hash = window.location.hash.slice(1);
-  return PAGES.includes(hash) ? hash : 'home';
+  const hash = window.location.hash.slice(1).toLowerCase();
+  if (PAGES.includes(hash)) return hash;
+  const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (PAGES.includes(pathSegment)) return pathSegment;
+  return 'home';
+}
+
+function upsertMetaTag(attrName, attrValue, content) {
+  if (typeof document === 'undefined') return;
+  let tag = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function upsertCanonicalLink(href) {
+  if (typeof document === 'undefined') return;
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
 }
 
 export default function App() {
-  const [page, setPage] = useState(getInitialPage);
+  const [page, setPage] = useState(getPageFromLocation);
   const [theme, setTheme] = useState(getInitialTheme);
   const [paused, setPaused] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
-  const [hasUnboxed, setHasUnboxed] = useState(false);
+  const [introDone, setIntroDone] = useState(() => isSearchCrawler());
+  const [hasUnboxed, setHasUnboxed] = useState(() => isSearchCrawler());
   const [wipeState, setWipeState] = useState(null);
   const [tileRun, setTileRun] = useState(null);
   const busyRef = useRef(false);
@@ -51,9 +109,18 @@ export default function App() {
   }, [paused]);
 
   useEffect(() => {
-    document.title = `Sahaj — ${
-      page === 'home' ? 'Designer & Builder' : page[0].toUpperCase() + page.slice(1)
-    }`;
+    const seo = PAGE_SEO[page] || PAGE_SEO.home;
+    const canonicalPath = page === 'home' ? '/' : `/${page}`;
+    const canonicalUrl = `${window.location.origin}${canonicalPath}`;
+
+    document.title = seo.title;
+    upsertMetaTag('name', 'description', seo.description);
+    upsertMetaTag('property', 'og:title', seo.title);
+    upsertMetaTag('property', 'og:description', seo.description);
+    upsertMetaTag('property', 'og:url', canonicalUrl);
+    upsertMetaTag('name', 'twitter:title', seo.title);
+    upsertMetaTag('name', 'twitter:description', seo.description);
+    upsertCanonicalLink(canonicalUrl);
   }, [page]);
 
   const startWipe = useCallback((x, y, label, variant, action, mode = 'circle') => {
@@ -76,8 +143,9 @@ export default function App() {
       const navigateAction = () => {
         setPage(targetPage);
         window.scrollTo(0, 0);
-        if (window.location.hash.slice(1) !== targetPage) {
-          window.history.replaceState(null, '', `#${targetPage}`);
+        const targetPath = targetPage === 'home' ? '/' : `/${targetPage}`;
+        if (window.location.pathname !== targetPath || window.location.hash) {
+          window.history.pushState({ page: targetPage }, '', targetPath);
         }
       };
       if (targetPage === 'about') {
@@ -111,14 +179,18 @@ export default function App() {
   );
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = window.location.hash.slice(1) || 'home';
+    const syncLocation = () => {
+      const next = getPageFromLocation();
       if (PAGES.includes(next) && next !== page) {
         handleNavigate(next, window.innerWidth / 2, window.innerHeight / 2);
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+    };
   }, [page, handleNavigate]);
 
   return (
@@ -165,30 +237,32 @@ export default function App() {
           onToggleAI={() => setAiOpen((v) => !v)}
         />
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={page}
-            className="page-zoom-stage"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.04 }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {page === 'home' && (
-              <HomeHero
-                onNavigate={handleNavigate}
-                paused={paused}
-                onTogglePause={() => setPaused((p) => !p)}
-                introDone={introDone}
-                hasUnboxed={hasUnboxed}
-                onUnboxComplete={() => setHasUnboxed(true)}
-              />
-            )}
-            {page === 'work' && <WorkPage />}
-            {page === 'sidequests' && <SidequestsPage />}
-            {page === 'about' && <AboutPage />}
-          </motion.div>
-        </AnimatePresence>
+        <main>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              className="page-zoom-stage"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {page === 'home' && (
+                <HomeHero
+                  onNavigate={handleNavigate}
+                  paused={paused}
+                  onTogglePause={() => setPaused((p) => !p)}
+                  introDone={introDone}
+                  hasUnboxed={hasUnboxed}
+                  onUnboxComplete={() => setHasUnboxed(true)}
+                />
+              )}
+              {page === 'work' && <WorkPage />}
+              {page === 'sidequests' && <SidequestsPage />}
+              {page === 'about' && <AboutPage />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
 
         <CurvedMarquee />
 

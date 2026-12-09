@@ -7,14 +7,14 @@ import ScrollBlurReveal from './ScrollBlurReveal';
 export default function SidequestsPage() {
   return (
     <section className="page show">
-      <motion.h2
+      <motion.h1
         className="sq-title"
         initial={{ opacity: 0, y: 18, rotate: -1 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: 0.55 }}
       >
         SIDEQUESTS
-      </motion.h2>
+      </motion.h1>
 
       <div className="masonry">
         {SIDEQUEST_TILES.map((tile, idx) => {
