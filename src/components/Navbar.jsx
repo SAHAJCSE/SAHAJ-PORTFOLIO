@@ -10,7 +10,15 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About', doodle: 'underline', highlight: ASSETS.navHighlights.about },
 ];
 
-export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, aiOpen, onToggleAI }) {
+export default function Navbar({
+  currentPage,
+  onNavigate,
+  theme,
+  onToggleTheme,
+  aiOpen,
+  onToggleAI,
+  introDone = true,
+}) {
   const handleNavClick = (e, page) => {
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
@@ -89,19 +97,19 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
 
   return (
     <>
-      {/* Desktop Navbar */}
+      {/* Desktop Navbar (3-zone layout with top-center Sahaj brand) */}
       <nav className="top-nav">
-        <button
-          type="button"
-          className="logo"
-          onClick={(e) => handleNavClick(e, 'home')}
-          aria-label="Home"
-          title="Home"
-        >
-          <img className="logo-face" src={ASSETS.logoFace} alt="Sahaj home" />
-        </button>
+        <div className="nav-left">
+          <button
+            type="button"
+            className="logo"
+            onClick={(e) => handleNavClick(e, 'home')}
+            aria-label="Home"
+            title="Home"
+          >
+            <img className="logo-face" src={ASSETS.logoFace} alt="Sahaj home" />
+          </button>
 
-        <div className="nav-right">
           <div className="links">
             {NAV_ITEMS.map((item) => (
               <DoodleWrapper
@@ -119,7 +127,21 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
               </DoodleWrapper>
             ))}
           </div>
+        </div>
 
+        <button
+          type="button"
+          className={`nav-center-brand ${introDone ? 'is-landed' : 'is-pending'}`}
+          onClick={(e) => handleNavClick(e, 'home')}
+          aria-label="Sahaj — go to Home"
+          title="Sahaj"
+        >
+          <span className="nav-center-brand-text" data-sahaj-nav-brand="desktop">
+            Sahaj
+          </span>
+        </button>
+
+        <div className="nav-right">
           <button
             type="button"
             className={`sai-nav-btn ${aiOpen ? 'on' : ''}`}
@@ -156,7 +178,12 @@ export default function Navbar({ currentPage, onNavigate, theme, onToggleTheme, 
           logo={
             <>
               <img src={ASSETS.logoFace} alt="Sahaj" className="bubble-logo bubble-logo-round" />
-              <span className="bubble-brand-name">Sahaj</span>
+              <span
+                className={`bubble-brand-name ${introDone ? 'is-landed' : 'is-pending'}`}
+                data-sahaj-nav-brand="mobile"
+              >
+                Sahaj
+              </span>
             </>
           }
           onLogoClick={(e) => handleNavClick(e, 'home')}

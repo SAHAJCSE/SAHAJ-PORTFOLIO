@@ -13,6 +13,7 @@ import IntroPreloader from './components/IntroPreloader';
 import BottomScrollBlur from './components/BottomScrollBlur';
 import SahajAISidebar from './components/SahajAISidebar';
 import CurvedMarquee from './components/CurvedMarquee';
+import NewProjectBanner from './components/NewProjectBanner';
 
 const PAGES = ['home', 'work', 'sidequests', 'about'];
 
@@ -235,6 +236,7 @@ export default function App() {
           onToggleTheme={handleToggleTheme}
           aiOpen={aiOpen}
           onToggleAI={() => setAiOpen((v) => !v)}
+          introDone={introDone}
         />
 
         <main>
@@ -265,6 +267,8 @@ export default function App() {
         </main>
 
         <CurvedMarquee />
+
+        <NewProjectBanner onNavigate={handleNavigate} />
 
         <Footer currentPage={page} onNavigate={handleNavigate} />
       </div>

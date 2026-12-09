@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
-import { ASSETS } from '../data/portfolioData';
+import { Pause, Play, ArrowRight } from 'lucide-react';
+import { ASSETS, WORK_ITEMS } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
+import ScrollBlurReveal from './ScrollBlurReveal';
+import WorkGrid from './WorkGrid';
 
 const DOT_COLORS = ['#3b6df0', '#ff4b3a', '#d4f03a'];
 
@@ -542,6 +544,116 @@ export default function HomeHero({
           </div>
         </div>
       </div>
+
+      {/* Selected Work Section on Home Page */}
+      <section className="home-work-section" aria-label="Selected Work">
+        <ScrollBlurReveal className="home-work-head" distance={64} endOffset={0.64}>
+          <h2 className="ptitle home-work-title">
+            <img className="ic" src={ASSETS.icons.tools} alt="" aria-hidden="true" />
+            Work
+            <img className="ic" src={ASSETS.icons.tree} alt="" aria-hidden="true" />
+          </h2>
+
+          <DoodleWrapper
+            as="a"
+            href="/work"
+            doodle="underline"
+            className="home-work-more"
+            onClick={(e) => {
+              e.preventDefault();
+              triggerNav(e, 'work');
+            }}
+          >
+            <span>Open Work</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </DoodleWrapper>
+        </ScrollBlurReveal>
+
+        <WorkGrid items={WORK_ITEMS.slice(0, 3)} scrollRevealAll={true} />
+      </section>
+
+      {/* Quiet Editorial Mantra — Silent Mind & Peaceful Heart */}
+      <section className="home-mantra-section" aria-label="Silent Mind — Peaceful Heart">
+        <ScrollBlurReveal className="home-mantra-inner" distance={84} scaleFrom={0.95} endOffset={0.62}>
+          <div className="mantra-showcase">
+            {/* Line 1: Green rotating asterisk + Highlighted "Silent Mind" + Mind image */}
+            <div className="mantra-row mantra-row-1">
+              <motion.span
+                className="mantra-spin-shape mantra-spin-green"
+                aria-hidden="true"
+                whileHover={{ scale: 1.18 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              >
+                <svg viewBox="0 0 100 100" fill="none" className="mantra-asterisk-svg">
+                  {[0, 60, 120, 180, 240, 300].map((deg) => (
+                    <path
+                      key={deg}
+                      d="M41.5 11.5 C41.5 8 44.5 6 50 6 C55.5 6 58.5 8 58.5 11.5 L55.2 50 L44.8 50 Z"
+                      fill="currentColor"
+                      transform={`rotate(${deg} 50 50)`}
+                    />
+                  ))}
+                  <circle cx="50" cy="50" r="9.5" fill="currentColor" />
+                </svg>
+              </motion.span>
+
+              <span className="mantra-highlight mantra-highlight-mind">
+                <span className="mantra-highlight-text">Silent Mind</span>
+              </span>
+
+              <motion.span
+                className="mantra-img-badge mantra-img-mind"
+                whileHover={{ scale: 1.1, rotate: -4 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              >
+                <img
+                  src="/assets/aistudio/a4d54e8658b4c19e5b080855e74ac525_4a711daf.jpg"
+                  alt="Silent mind brain with green switch"
+                  loading="lazy"
+                />
+              </motion.span>
+            </div>
+
+            {/* Line 2: Highlighted "Peaceful Heart" + Heart image + Orange rotating asterisk */}
+            <div className="mantra-row mantra-row-2">
+              <span className="mantra-highlight mantra-highlight-heart">
+                <span className="mantra-highlight-text">Peaceful Heart</span>
+              </span>
+
+              <motion.span
+                className="mantra-img-badge mantra-img-heart"
+                whileHover={{ scale: 1.12, rotate: 4 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              >
+                <img
+                  src="/assets/aistudio/d0eaeb9e37a3f9f54ac32508ea5fc7ed_7389e4a2.jpg"
+                  alt="Peaceful glowing blue anatomical heart"
+                  loading="lazy"
+                />
+              </motion.span>
+
+              <motion.span
+                className="mantra-spin-shape mantra-spin-orange"
+                aria-hidden="true"
+                whileHover={{ scale: 1.18 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              >
+                <svg viewBox="0 0 100 100" fill="none" className="mantra-asterisk-svg">
+                  {[0, 60, 120, 180, 240, 300].map((deg) => (
+                    <path
+                      key={deg}
+                      d="M41.5 11.5 C41.5 8 44.5 6 50 6 C55.5 6 58.5 8 58.5 11.5 L55.2 50 L44.8 50 Z"
+                      fill="currentColor"
+                      transform={`rotate(${deg} 50 50)`}
+                    />
+                  ))}
+                  <circle cx="50" cy="50" r="9.5" fill="currentColor" />
+                </svg>
+              </motion.span>
+            </div>
+          </div>
+        </ScrollBlurReveal>
+      </section>
     </section>
   );
 }

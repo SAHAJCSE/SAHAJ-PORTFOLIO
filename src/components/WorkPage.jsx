@@ -1,106 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Layers, X, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Star } from 'lucide-react';
 import { ASSETS, WORK_ITEMS, TESTIMONIAL_CARDS } from '../data/portfolioData';
-import DoodleWrapper from './DoodleWrapper';
 import ScrollBlurReveal from './ScrollBlurReveal';
-
-function WorkModal({ item, onClose }) {
-  const [activeSlide, setActiveSlide] = useState(0);
-
-  useEffect(() => {
-    setActiveSlide(0);
-  }, [item]);
-
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [item, onClose]);
-
-  if (!item) return null;
-
-  const gallery = item.gallery || [];
-  const currentImg = gallery[activeSlide];
-
-  return (
-    <motion.div
-      className="modal-backdrop"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-    >
-      <motion.div
-        className="modal-card"
-        initial={{ opacity: 0, y: 26, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 18, scale: 0.97 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={item.title}
-      >
-        <div className="modal-head">
-          <div>
-            <h3>{item.title}</h3>
-            <div className="modal-meta">{item.meta}</div>
-          </div>
-          <button
-            type="button"
-            className="modal-close"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="modal-stage">
-          {item.type === 'video' ? (
-            <video src={item.video} poster={item.poster} controls autoPlay loop muted playsInline />
-          ) : (
-            <>
-              <img src={currentImg ? currentImg.src : item.image} alt={item.title} />
-              {currentImg?.caption && (
-                <div className="modal-caption">
-                  {activeSlide + 1} / {gallery.length} — {currentImg.caption}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {gallery.length > 0 && (
-          <div className="gallery-strip">
-            {gallery.map((g, idx) => (
-              <button
-                key={g.src}
-                type="button"
-                className={`gallery-thumb ${idx === activeSlide ? 'active' : ''}`}
-                onClick={() => setActiveSlide(idx)}
-                aria-label={g.caption}
-              >
-                <img src={g.src} alt={g.caption} />
-              </button>
-            ))}
-          </div>
-        )}
-
-        <p className="modal-summary">{item.summary}</p>
-        <ul className="modal-list">
-          {item.highlights.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-      </motion.div>
-    </motion.div>
-  );
-}
+import WorkGrid from './WorkGrid';
 
 function SparkleMark({ posClass }) {
   return (
@@ -122,8 +25,8 @@ function SparkleMark({ posClass }) {
 }
 
 export default function WorkPage() {
-  const [selectedWork, setSelectedWork] = useState(null);
   const [focusedCard, setFocusedCard] = useState(null);
+  const featuredWork = WORK_ITEMS.slice(0, 3);
 
   return (
     <section className="page show">
@@ -138,71 +41,7 @@ export default function WorkPage() {
         <img className="ic" src={ASSETS.icons.tree} alt="" aria-hidden="true" />
       </motion.h1>
 
-      <div className="grid">
-        {WORK_ITEMS.map((item, idx) => {
-          const card = (
-            <DoodleWrapper
-              as="article"
-              className="wk"
-              doodle="underline"
-              role="button"
-              tabIndex={0}
-              onClick={() => setSelectedWork(item)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedWork(item);
-                }
-              }}
-            >
-              {item.badge && <span className="badge">{item.badge}</span>}
-              <div className="thumb">
-                {item.type === 'video' ? (
-                  <>
-                    <video
-                      src={item.video}
-                      poster={item.poster}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                    />
-                    <span className="media-pill">
-                      <Play size={11} fill="currentColor" /> Video
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <img src={item.image} alt={item.title} />
-                    <span className="media-pill">
-                      <Layers size={11} /> {item.gallery.length} Screens
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="cap">
-                <span>{item.title}</span>
-                <b>{item.meta}</b>
-              </div>
-            </DoodleWrapper>
-          );
-
-          if (idx < 2) {
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08 * (idx + 1) }}
-              >
-                {card}
-              </motion.div>
-            );
-          }
-
-          return <ScrollBlurReveal key={item.id}>{card}</ScrollBlurReveal>;
-        })}
-      </div>
+      <WorkGrid items={featuredWork} />
 
       <section className="testimonials-section" aria-label="Client Testimonials">
         <ScrollBlurReveal className="t-header">
@@ -287,12 +126,6 @@ export default function WorkPage() {
           })}
         </div>
       </section>
-
-      <AnimatePresence>
-        {selectedWork && (
-          <WorkModal item={selectedWork} onClose={() => setSelectedWork(null)} />
-        )}
-      </AnimatePresence>
     </section>
   );
 }

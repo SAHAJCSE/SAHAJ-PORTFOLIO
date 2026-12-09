@@ -1,25 +1,55 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
 
-export default function ScrollBlurReveal({ children, className = '' }) {
+export default function ScrollBlurReveal({
+  children,
+  className = '',
+  distance = 72,
+  scaleFrom = 0.965,
+  blurFrom = 7,
+  startOffset = 0.98,
+  endOffset = 0.58,
+}) {
   const ref = useRef(null);
+  const reduced = useReducedMotion();
+
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 0.96', 'start 0.66'],
+    offset: [`start ${startOffset}`, `start ${endOffset}`],
   });
 
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.15, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [22, 0]);
-  const filter = useTransform(scrollYProgress, [0, 1], ['blur(9px)', 'blur(0px)']);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 95,
+    damping: 20,
+    mass: 0.72,
+  });
+
+  const opacity = useTransform(smoothProgress, [0, 0.75, 1], [0, 0.92, 1]);
+  const y = useTransform(smoothProgress, [0, 1], [distance, 0]);
+  const scale = useTransform(smoothProgress, [0, 1], [scaleFrom, 1]);
+  const filter = useTransform(
+    smoothProgress,
+    [0, 0.85, 1],
+    [`blur(${blurFrom}px)`, 'blur(1px)', 'blur(0px)']
+  );
+
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      style={{ opacity, y, filter, willChange: 'transform, opacity, filter' }}
+      style={{
+        opacity,
+        y,
+        scale,
+        filter,
+        willChange: 'transform, opacity, filter',
+      }}
     >
       {children}
     </motion.div>
   );
 }
-

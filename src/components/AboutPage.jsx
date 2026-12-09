@@ -186,21 +186,27 @@ export default function AboutPage() {
 
           <div className="toolkit-groups">
             {TOOLKIT_CATEGORIES.map((group, gIdx) => (
-              <div className="toolkit-group" key={group.id}>
+              <ScrollBlurReveal
+                className="toolkit-group"
+                key={group.id}
+                distance={48 + (gIdx % 2) * 16}
+                blurFrom={5}
+                endOffset={0.68}
+              >
                 <div className="toolkit-cat-label">{group.label}</div>
                 <div className="toolkit-pills">
                   {group.items.map((tech, idx) => (
                     <motion.span
                       key={tech.name}
                       className="toolkit-pill"
-                      initial={{ opacity: 0, scale: 0.88, y: 10 }}
+                      initial={{ opacity: 0, scale: 0.9, y: 18 }}
                       whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.1 }}
+                      viewport={{ once: true, amount: 0.15 }}
                       transition={{
                         type: 'spring',
-                        stiffness: 220,
-                        damping: 18,
-                        delay: gIdx * 0.06 + idx * 0.04,
+                        stiffness: 190,
+                        damping: 20,
+                        delay: gIdx * 0.05 + idx * 0.035,
                       }}
                       whileHover={{
                         y: -3,
@@ -214,41 +220,48 @@ export default function AboutPage() {
                     </motion.span>
                   ))}
                 </div>
-              </div>
+              </ScrollBlurReveal>
             ))}
           </div>
         </ScrollBlurReveal>
 
         {/* EDUCATION SECTION */}
-        <ScrollBlurReveal className="edu-section">
+        <ScrollBlurReveal className="edu-section" distance={64} endOffset={0.68}>
           <h3 className="edu-title">Education</h3>
 
           <div className="edu-list">
-            {EDUCATION_ITEMS.map((item) => (
-              <div className="edu-row" key={item.id}>
-                <div className="edu-logo-ring">
-                  <img
-                    src={item.logo}
-                    alt={`${item.institution} logo`}
-                    className="edu-logo-img"
-                  />
-                </div>
+            {EDUCATION_ITEMS.map((item, idx) => (
+              <ScrollBlurReveal
+                key={item.id}
+                distance={46 + idx * 12}
+                blurFrom={5}
+                endOffset={0.72}
+              >
+                <div className="edu-row">
+                  <div className="edu-logo-ring">
+                    <img
+                      src={item.logo}
+                      alt={`${item.institution} logo`}
+                      className="edu-logo-img"
+                    />
+                  </div>
 
-                <div className="edu-main">
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="edu-school"
-                  >
-                    <span>{item.institution}</span>
-                    <ArrowUpRight size={13} className="edu-ext" aria-hidden="true" />
-                  </a>
-                  <div className="edu-degree">{item.subtitle}</div>
-                </div>
+                  <div className="edu-main">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="edu-school"
+                    >
+                      <span>{item.institution}</span>
+                      <ArrowUpRight size={13} className="edu-ext" aria-hidden="true" />
+                    </a>
+                    <div className="edu-degree">{item.subtitle}</div>
+                  </div>
 
-                <div className="edu-period">{item.period}</div>
-              </div>
+                  <div className="edu-period">{item.period}</div>
+                </div>
+              </ScrollBlurReveal>
             ))}
           </div>
         </ScrollBlurReveal>

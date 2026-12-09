@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 
 function BrandIcon({ id }) {
@@ -101,17 +101,17 @@ const SOCIAL_LINKS = [
 
 const WORDMARK_LETTERS = ['S', 'A', 'H', 'A', 'J'];
 
-function ScrollSocialRow({ item, idx, total, scrollYProgress }) {
+function ScrollSocialRow({ item, idx, total, scrollYProgress, reduced }) {
   const start = (idx / total) * 0.42;
   const end = Math.min(1, start + 0.48);
 
   const opacity = useTransform(scrollYProgress, [start, end], [0, 1]);
-  const y = useTransform(scrollYProgress, [start, end], [20, 0]);
-  const filter = useTransform(scrollYProgress, [start, end], ['blur(10px)', 'blur(0px)']);
+  const y = useTransform(scrollYProgress, [start, end], [26, 0]);
+  const filter = useTransform(scrollYProgress, [start, end], ['blur(8px)', 'blur(0px)']);
 
   return (
     <motion.li
-      style={{ opacity, y, filter }}
+      style={reduced ? undefined : { opacity, y, filter }}
       whileHover={{
         x: 6,
         transition: { type: 'spring', stiffness: 360, damping: 20 },
@@ -133,16 +133,52 @@ function ScrollSocialRow({ item, idx, total, scrollYProgress }) {
   );
 }
 
+function SlideUpWordmarkLetter({ ch, idx, smoothProgress, reduced }) {
+  const start = 0.14 + idx * 0.08;
+  const end = Math.min(1, start + 0.42);
+  const y = useTransform(smoothProgress, [start, end], [56, 0]);
+  const opacity = useTransform(smoothProgress, [start, end], [0, 1]);
+
+  return (
+    <motion.span
+      className="wm-char"
+      style={reduced ? undefined : { y, opacity }}
+      whileHover={{
+        y: -12,
+        rotate: idx % 2 === 0 ? -3 : 3,
+        transition: { type: 'spring', stiffness: 320, damping: 14 },
+      }}
+    >
+      {ch}
+    </motion.span>
+  );
+}
+
 export default function Footer({ currentPage, onNavigate }) {
-  const footerRef = useRef(null);
+  const shellRef = useRef(null);
+  const reduced = useReducedMotion();
+
   const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ['start 0.94', 'end 1'],
+    target: shellRef,
+    offset: ['start 1.02', 'end 0.96'],
   });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 96,
+    damping: 20,
+    mass: 0.76,
+  });
+
+  const footerSlideY = useTransform(smoothProgress, [0, 0.72], [116, 0]);
+  const footerOpacity = useTransform(smoothProgress, [0, 0.45], [0.08, 1]);
+  const footerScale = useTransform(smoothProgress, [0, 0.72], [0.968, 1]);
+
+  const metaY = useTransform(smoothProgress, [0.05, 0.52], [28, 0]);
+  const metaOpacity = useTransform(smoothProgress, [0.05, 0.48], [0, 1]);
 
   const headOpacity = useTransform(scrollYProgress, [0, 0.35], [0, 1]);
   const headBlur = useTransform(scrollYProgress, [0, 0.35], ['blur(8px)', 'blur(0px)']);
-  const headY = useTransform(scrollYProgress, [0, 0.35], [14, 0]);
+  const headY = useTransform(scrollYProgress, [0, 0.35], [18, 0]);
 
   const go = (e, page) => {
     e.preventDefault();
@@ -153,65 +189,78 @@ export default function Footer({ currentPage, onNavigate }) {
   };
 
   return (
-    <footer ref={footerRef} className="gopher-footer">
-      <div className="footer-meta">
-        <span className="footer-copy">Sahaj · © 2026</span>
-
-        <nav className="footer-nav" aria-label="Footer navigation">
-          <a href="/work" onClick={(e) => go(e, 'work')}>
-            Work
-          </a>
-          <a href="/sidequests" onClick={(e) => go(e, 'sidequests')}>
-            Sidequests
-          </a>
-          <a href="/about" onClick={(e) => go(e, 'about')}>
-            About
-          </a>
-          <button
-            type="button"
-            className="footer-top-btn"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          >
-            Top ↑
-          </button>
-        </nav>
-      </div>
-
-      <div id="contact" className="footer-connect" key={currentPage}>
+    <div ref={shellRef} className="footer-reveal-shell" key={currentPage}>
+      <motion.footer
+        className="gopher-footer footer-slide-up"
+        style={
+          reduced
+            ? undefined
+            : {
+                y: footerSlideY,
+                opacity: footerOpacity,
+                scale: footerScale,
+              }
+        }
+      >
         <motion.div
-          className="footer-connect-head"
-          style={{ opacity: headOpacity, filter: headBlur, y: headY }}
+          className="footer-meta"
+          style={reduced ? undefined : { y: metaY, opacity: metaOpacity }}
         >
-          Contact me
+          <span className="footer-copy">Sahaj · © 2026</span>
+
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <a href="/work" onClick={(e) => go(e, 'work')}>
+              Work
+            </a>
+            <a href="/sidequests" onClick={(e) => go(e, 'sidequests')}>
+              Sidequests
+            </a>
+            <a href="/about" onClick={(e) => go(e, 'about')}>
+              About
+            </a>
+            <button
+              type="button"
+              className="footer-top-btn"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              Top ↑
+            </button>
+          </nav>
         </motion.div>
-        <ul className="footer-social-list">
-          {SOCIAL_LINKS.map((item, idx) => (
-            <ScrollSocialRow
-              key={item.id}
-              item={item}
+
+        <div id="contact" className="footer-connect">
+          <motion.div
+            className="footer-connect-head"
+            style={reduced ? undefined : { opacity: headOpacity, filter: headBlur, y: headY }}
+          >
+            Contact me
+          </motion.div>
+          <ul className="footer-social-list">
+            {SOCIAL_LINKS.map((item, idx) => (
+              <ScrollSocialRow
+                key={item.id}
+                item={item}
+                idx={idx}
+                total={SOCIAL_LINKS.length}
+                scrollYProgress={scrollYProgress}
+                reduced={reduced}
+              />
+            ))}
+          </ul>
+        </div>
+
+        <div className="footer-wordmark" aria-label="SAHAJ">
+          {WORDMARK_LETTERS.map((ch, idx) => (
+            <SlideUpWordmarkLetter
+              key={idx}
+              ch={ch}
               idx={idx}
-              total={SOCIAL_LINKS.length}
-              scrollYProgress={scrollYProgress}
+              smoothProgress={smoothProgress}
+              reduced={reduced}
             />
           ))}
-        </ul>
-      </div>
-
-      <div className="footer-wordmark" aria-label="SAHAJ">
-        {WORDMARK_LETTERS.map((ch, idx) => (
-          <motion.span
-            key={idx}
-            className="wm-char"
-            whileHover={{
-              y: -12,
-              rotate: idx % 2 === 0 ? -3 : 3,
-              transition: { type: 'spring', stiffness: 320, damping: 14 },
-            }}
-          >
-            {ch}
-          </motion.span>
-        ))}
-      </div>
-    </footer>
+        </div>
+      </motion.footer>
+    </div>
   );
 }
