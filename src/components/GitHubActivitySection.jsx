@@ -1,8 +1,61 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
-const SKELETON_COUNT = 68;
+const GITHUB_USERNAME = 'SAHAJCSE';
+const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USERNAME}`;
+const DIRECT_CONTRIBUTIONS_URL = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`;
+const BAR_COUNT = 68;
 const LEGEND_LEVELS = [0, 1, 2, 3, 4];
+
+function clampLevel(val) {
+  const n = Number(val) || 0;
+  if (n <= 0) return 0;
+  if (n === 1) return 1;
+  if (n === 2) return 2;
+  if (n === 3) return 3;
+  return 4;
+}
+
+function formatContributionLabel(count, dateStr) {
+  const parsed = new Date(`${dateStr}T00:00:00Z`);
+  const prettyDate = Number.isNaN(parsed.getTime())
+    ? dateStr
+    : parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  if (count === 0) return `No contributions on ${prettyDate}`;
+  return `${count} contribution${count === 1 ? '' : 's'} on ${prettyDate}`;
+}
+
+async function fetchDirectContributions(signal) {
+  const res = await fetch(DIRECT_CONTRIBUTIONS_URL, {
+    headers: { Accept: 'application/json' },
+    signal,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const raw = await res.json();
+  const list = Array.isArray(raw?.contributions) ? raw.contributions : [];
+  if (list.length === 0) throw new Error('Empty contributions');
+
+  const sorted = [...list].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const bars = sorted.slice(-BAR_COUNT).map((item) => {
+    const count = Number(item.count) || 0;
+    return {
+      date: String(item.date),
+      count,
+      level: clampLevel(item.level),
+      label: formatContributionLabel(count, String(item.date)),
+    };
+  });
+
+  return {
+    username: GITHUB_USERNAME,
+    profileUrl: GITHUB_PROFILE_URL,
+    totalContributions:
+      typeof raw?.total?.lastYear === 'number'
+        ? raw.total.lastYear
+        : sorted.reduce((sum, d) => sum + (Number(d.count) || 0), 0),
+    bars,
+  };
+}
 
 function GitHubMark() {
   return (
@@ -29,26 +82,40 @@ export default function GitHubActivitySection() {
     const controller = new AbortController();
 
     async function load() {
+      // 1. Try local/serverless API route first
       try {
         const res = await fetch('/api/github-activity', {
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error('Failed');
-        const data = await res.json();
-        if (!cancelled && Array.isArray(data.bars) && data.bars.length > 0) {
-          setActivity(data);
-          setError(false);
-        } else if (!cancelled) {
-          setError(true);
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled && Array.isArray(data?.bars) && data.bars.length > 0) {
+            setActivity(data);
+            setError(false);
+            setLoading(false);
+            return;
+          }
         }
       } catch (err) {
-        if (!cancelled && err?.name !== 'AbortError') {
-          setError(true);
-        }
-      } finally {
-        if (!cancelled) {
+        if (err?.name === 'AbortError') return;
+      }
+
+      // 2. Direct live CORS-enabled fallback so bars always render on Vercel or static hosts
+      try {
+        const direct = await fetchDirectContributions(controller.signal);
+        if (!cancelled && direct.bars.length > 0) {
+          setActivity(direct);
+          setError(false);
           setLoading(false);
+          return;
         }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+
+      if (!cancelled) {
+        setError(true);
+        setLoading(false);
       }
     }
 
@@ -61,7 +128,7 @@ export default function GitHubActivitySection() {
 
   const bars = activity?.bars ?? [];
   const hoveredBar = activeIdx !== null && bars[activeIdx] ? bars[activeIdx] : null;
-  const profileUrl = activity?.profileUrl || 'https://github.com/SAHAJCSE';
+  const profileUrl = activity?.profileUrl || GITHUB_PROFILE_URL;
 
   return (
     <section className="gh-activity-section" aria-label="GitHub Activity">
@@ -100,7 +167,7 @@ export default function GitHubActivitySection() {
 
             {loading ? (
               <div className="gh-bars-row" aria-label="Loading GitHub contributions">
-                {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+                {Array.from({ length: BAR_COUNT }).map((_, i) => (
                   <span key={i} className="gh-bar gh-bar-level-0 gh-bar-skeleton" />
                 ))}
               </div>
@@ -133,12 +200,11 @@ export default function GitHubActivitySection() {
                     onMouseEnter={() => setActiveIdx(idx)}
                     onFocus={() => setActiveIdx(idx)}
                     onBlur={() => setActiveIdx((cur) => (cur === idx ? null : cur))}
-                    initial={{ scaleY: 0.25, opacity: 0 }}
-                    whileInView={{ scaleY: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
+                    initial={{ scaleY: 0.35, opacity: 0 }}
+                    animate={{ scaleY: 1, opacity: 1 }}
                     transition={{
-                      duration: 0.35,
-                      delay: Math.min(idx * 0.008, 0.45),
+                      duration: 0.32,
+                      delay: Math.min(idx * 0.007, 0.4),
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   />
