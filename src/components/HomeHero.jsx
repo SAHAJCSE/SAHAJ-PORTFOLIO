@@ -7,6 +7,8 @@ import ScrollBlurReveal from './ScrollBlurReveal';
 import WorkGrid from './WorkGrid';
 import HomeFeedbackSlider from './HomeFeedbackSlider';
 import DeveloperJourneySection from './DeveloperJourneySection';
+import GitHubActivitySection from './GitHubActivitySection';
+import CuteEyeGuy from './CuteEyeGuy';
 
 const DOT_COLORS = ['#3b6df0', '#ff4b3a', '#d4f03a'];
 
@@ -189,7 +191,8 @@ export default function HomeHero({
             {[
               { text: 'Hi', brAfter: false },
               { text: 'i’m', brAfter: false },
-              { text: 'Sahaj', brAfter: true },
+              { text: 'Sahaj', brAfter: false },
+              { eyeGuy: true, brAfter: true },
               { text: 'a', brAfter: false },
               {
                 chip: 'Product Builder',
@@ -199,7 +202,7 @@ export default function HomeHero({
               },
               { text: 'at', brAfter: false },
               {
-                chip: 'CSE',
+                chip: 'India',
                 cls: 'chip sky',
                 doodle: 'circle',
                 go: 'about',
@@ -214,7 +217,7 @@ export default function HomeHero({
             ].map((item, idx) => (
               <React.Fragment key={idx}>
                 <motion.span
-                  className="w"
+                  className={item.eyeGuy ? 'w eyeguy-w' : 'w'}
                   initial={skipIntro ? false : { opacity: 0, y: 22, rotate: 2 }}
                   animate={
                     unboxed
@@ -223,7 +226,9 @@ export default function HomeHero({
                   }
                   transition={wordTransition(idx)}
                 >
-                  {item.chip ? (
+                  {item.eyeGuy ? (
+                    <CuteEyeGuy />
+                  ) : item.chip ? (
                     item.doodle ? (
                       <DoodleWrapper
                         as="span"
@@ -576,6 +581,9 @@ export default function HomeHero({
 
         <WorkGrid items={WORK_ITEMS.slice(0, 3)} scrollRevealAll={true} />
       </section>
+
+      {/* GitHub Activity Strip — Live Contributions */}
+      <GitHubActivitySection />
 
       {/* What Users Say — Single-Card Work-Style Slider + Live Add Your Thoughts */}
       <HomeFeedbackSlider />

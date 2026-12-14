@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import ScrollBlurReveal from './ScrollBlurReveal';
 
 /* ─── Gentle Web Audio Pencil / Pen & Victory Chimes ─── */
 let sharedAudioCtx = null;
@@ -776,9 +775,8 @@ function HandDrawnTicTacToe({ muted, onToggleMute, onClose }) {
   );
 }
 
-/* ─── Home Screen Puzzle Trigger (with user's continuous-line puzzle bg) + Fullscreen Modal ─── */
-export default function SahajPuzzleArena({ showTrigger = true }) {
-  const [open, setOpen] = useState(false);
+/* ─── Fullscreen Hand-Drawn Tic-Tac-Toe Modal (launched from Footer) ─── */
+export default function SahajPuzzleArena({ open = false, onClose }) {
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
@@ -787,68 +785,35 @@ export default function SahajPuzzleArena({ showTrigger = true }) {
     document.body.style.overflow = 'hidden';
 
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') onClose?.();
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [open]);
-
-  if (!showTrigger && !open) return null;
+  }, [open, onClose]);
 
   return (
-    <>
-      {showTrigger && (
-        <section className="sp-trigger-band" aria-label="Play Sahaj's Tic-Tac-Toe">
-          <ScrollBlurReveal
-            className="sp-trigger-inner"
-            distance={52}
-            scaleFrom={0.96}
-            endOffset={0.68}
-          >
-            <div className="sp-challenge-head">
-              <h3 className="sp-challenge-title">Let&apos;s play a game</h3>
-              <p className="sp-challenge-sub">Think you can beat Sahaj? Challenge me</p>
-            </div>
-
-            <motion.button
-              type="button"
-              className="sp-rect-play-btn"
-              onClick={() => setOpen(true)}
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-              aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
-            >
-              <span>Play Tic-Tac-Toe</span>
-              <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
-            </motion.button>
-          </ScrollBlurReveal>
-        </section>
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="hd-fullscreen-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hand-drawn Tic-Tac-Toe against Sahaj's Move"
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <HandDrawnTicTacToe
+            muted={muted}
+            onToggleMute={() => setMuted((m) => !m)}
+            onClose={() => onClose?.()}
+          />
+        </motion.div>
       )}
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="hd-fullscreen-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Hand-drawn Tic-Tac-Toe against Sahaj's Move"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <HandDrawnTicTacToe
-              muted={muted}
-              onToggleMute={() => setMuted((m) => !m)}
-              onClose={() => setOpen(false)}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+    </AnimatePresence>
   );
 }

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1d22; --paper:#ffffff; --muted:#5b6070;
+  --lime:#b8f98f; --pink:#f3a6ee; --yellow:#e8ff4a; --lav:#c4cbff; --mint:#6ee7b7; --orange:#ff5a2b; --amber:#ffab2e; --red:#ff2a3a;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif; --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
+.notes{position:relative;overflow:hidden;min-height:820px;padding:84px 20px 70px;text-align:center;
+  background-image:radial-gradient(rgba(27,29,34,.09) 1.2px,transparent 1.3px);background-size:26px 26px}
+.notes h2{font-family:var(--serif);font-weight:600;font-size:clamp(40px,6vw,68px);letter-spacing:-.01em;line-height:1.05;position:relative;z-index:3}
+.notes .kicker{font-family:var(--serif);font-size:19px;color:var(--muted);margin-bottom:10px;position:relative;z-index:3}
+.sticker{position:absolute;z-index:1;cursor:pointer;border:0;background:none;padding:0;will-change:transform;transition:transform .15s}
+.sticker svg{display:block;width:100%;height:100%;animation:bob var(--d,6s) ease-in-out infinite alternate}
+.sticker.pop svg{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bob{from{transform:translateY(-7px) rotate(-4deg)}to{transform:translateY(7px) rotate(4deg)}}
+@keyframes pop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.35) rotate(120deg)}100%{transform:scale(1) rotate(360deg)}}
+.stage{position:relative;z-index:2;height:400px;max-width:1100px;margin:70px auto 0;touch-action:pan-y;user-select:none}
+.card{position:absolute;left:50%;top:0;width:min(540px,86vw);padding:28px 30px 26px;background:var(--bg);border:2px solid var(--ink);border-radius:26px;
+  box-shadow:12px 14px 0 var(--ink);text-align:left;transition:transform .55s cubic-bezier(.2,.9,.25,1),opacity .4s;cursor:grab}
+.card.off{pointer-events:none}
+.card:not(.active){cursor:pointer}
+.card .spark{position:absolute;top:-30px;right:18px;width:50px;height:50px}
+.stars{display:flex;gap:5px;margin-bottom:16px}
+.stars svg{width:22px;height:22px;fill:var(--ink)}
+.stars svg.dim{opacity:.18}
+.card blockquote{font-family:var(--serif);font-size:clamp(18px,2.2vw,21px);line-height:1.55;min-height:96px}
+.who{display:flex;align-items:center;gap:14px;margin-top:20px;padding-top:18px;border-top:1.5px solid rgba(27,29,34,.28)}
+.avatar{width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:17px;flex:none}
+.who b{display:block;font-family:var(--serif);font-size:19px;font-weight:600}
+.who span{font-family:var(--serif);font-size:15px}
+.react{margin-left:auto;display:flex;gap:8px}
+.react button{display:flex;align-items:center;gap:6px;font:700 14px var(--sans);color:var(--ink);background:rgba(255,255,255,.55);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;transition:transform .12s,background .12s}
+.react button:hover{transform:translateY(-2px)}
+.react button svg{width:18px;height:18px;fill:var(--ink)}
+.react button.on{background:var(--ink);color:#fff}
+.react button.on svg{fill:var(--red)}
+.react button.on.fire svg{fill:var(--amber)}
+.controls{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:22px;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 16px var(--sans);padding:15px 24px;border-radius:14px;border:1.5px solid #d9dbe2;background:#fff;color:var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(27,29,34,.12)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{height:10px;width:10px;border-radius:99px;background:#dcdee5;border:0;padding:0;cursor:pointer;transition:width .3s;position:relative;overflow:hidden}
+.dot.on{width:42px;background:#c9ccd6}
+.dot i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.dot.on i{animation:fill var(--ap,6s) linear forwards}
+.paused .dot.on i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.add{position:relative;z-index:3;margin-top:30px}
+.add .btn{background:var(--yellow);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.add .btn:hover{box-shadow:6px 6px 0 var(--ink);transform:translate(-2px,-2px)}
+dialog{margin:auto;border:2px solid var(--ink);border-radius:24px;padding:28px;width:min(440px,92vw);box-shadow:10px 12px 0 var(--ink);font-family:var(--sans);text-align:left}
+dialog::backdrop{background:rgba(27,29,34,.45);backdrop-filter:blur(3px)}
+dialog h3{font-family:var(--serif);font-size:28px;margin-bottom:16px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;font:500 16px var(--sans);padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{resize:none;height:96px}
+input:focus-visible,textarea:focus-visible,.btn:focus-visible,.dot:focus-visible,.react button:focus-visible,.sticker:focus-visible{outline:3px solid #6a5cff;outline-offset:3px}
+.rate{display:flex;gap:4px}
+.rate button{background:none;border:0;cursor:pointer;padding:2px}
+.rate svg{width:30px;height:30px;fill:#d7d9e0;stroke:var(--ink);stroke-width:1.5;transition:transform .12s}
+.rate button.on svg{fill:var(--amber)}
+.rate button:hover svg{transform:scale(1.15) rotate(-8deg)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}
+.count{font-size:13px;color:var(--muted)}
+.err{color:#c0152a;font-size:14px;margin-top:10px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;transition:.35s;z-index:20}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media (max-width:760px){
+  .notes{padding-top:60px;min-height:0}
+  .stage{height:430px;margin-top:56px}
+  .react{margin-left:0;width:100%}
+  .who{flex-wrap:wrap}
+  .sticker.hm{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .sticker svg,.dot.on i{animation:none}
+  .dot.on i{transform:scaleX(1)}
+  .card{transition:opacity .2s}
+}
+</style>
+</head>
+<body>
+<section class="notes" id="notes" aria-labelledby="t">
+  <p class="kicker">Community Notes</p>
+  <h2 id="t">What Users Say</h2>
+
+  <div class="stage" id="stage" aria-roledescription="carousel" aria-live="polite"></div>
+
+  <div class="controls" id="controls">
+    <button class="btn" id="prev" aria-label="Previous note"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Prev</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn dark" id="next" aria-label="Next note">Next<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="add"><button class="btn" id="open"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add your thoughts</button></div>
+</section>
+
+<dialog id="dlg">
+  <h3>Leave a note</h3>
+  <form id="form" novalidate>
+    <label for="nm">Your name</label><input id="nm" maxlength="30" autocomplete="name">
+    <label for="rl">What do you do?</label><input id="rl" maxlength="40" placeholder="e.g. Design Lead">
+    <label>Rating</label><div class="rate" id="rate" role="radiogroup" aria-label="Rating"></div>
+    <label for="msg">Your note</label><textarea id="msg" maxlength="160"></textarea>
+    <div class="err" id="err" role="alert"></div>
+    <div class="row"><span class="count" id="cnt">0 / 160</span>
+      <span><button class="btn" type="button" id="cancel">Cancel</button> <button class="btn dark" type="submit">Post note</button></span></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- sticker shapes ---------- */
+const poly=(n,r1,r2)=>{let p=[];for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=Math.PI*i/n-Math.PI/2;p.push((50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}"/>`};
+const petals=(n,rx,ry,cy)=>Array.from({length:n},(_,i)=>`<ellipse cx="50" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${i*360/n} 50 50)"/>`).join("");
+const SHAPES={
+  star4:'<path d="M50 2C54 32 68 46 98 50C68 54 54 68 50 98C46 68 32 54 2 50C32 46 46 32 50 2Z"/>',
+  burst:poly(14,48,37), burst2:poly(10,48,40),
+  flower:petals(8,9,22,24), clover:'<circle cx="30" cy="30" r="24"/><circle cx="70" cy="30" r="24"/><circle cx="30" cy="70" r="24"/><circle cx="70" cy="70" r="24"/><rect x="30" y="30" width="40" height="40"/>',
+  arch:'<path d="M18 96V46a32 32 0 0 1 64 0V96Z"/>',
+  wave:'<path d="M0 32q12.5-18 25 0t25 0t25 0t25 0V68q-12.5 18-25 0t-25 0t-25 0t-25 0Z"/>',
+  semi:'<path d="M0 72A50 50 0 0 1 100 72Z"/>', quarter:'<path d="M4 96V6A90 90 0 0 1 94 96Z"/>',
+  checker:Array.from({length:25},(_,i)=>(Math.floor(i/5)+i%5)%2===0?`<rect x="${i%5*20}" y="${Math.floor(i/5)*20}" width="20" height="20"/>`:"").join(""),
+  asterisk:[0,45,90,135].map(a=>`<rect x="43" y="2" width="14" height="96" rx="7" transform="rotate(${a} 50 50)"/>`).join(""),
+  heart:'<path d="M50 92C8 62 2 32 24 17C38 8 48 17 50 28C52 17 62 8 76 17C98 32 92 62 50 92Z"/>',
+  bolt:'<path d="M62 0L18 58H45L34 100L84 38H55Z"/>'
+};
+const COL={lime:"#b8f98f",pink:"#e56fe0",yellow:"#e8ff4a",lav:"#b7c1ff",mint:"#6ee7b7",orange:"#ff5a2b",amber:"#ffab2e",red:"#ff2a3a"};
+const STICKERS=[
+  ["burst","orange",7,10,90,12,.5],["star4","mint",13,58,70,-8,.9],["checker","orange",4,82,74,0,.4],
+  ["wave","pink",5,36,92,-14,.7],["clover","yellow",89,9,86,10,.6],["flower","lav",82,52,84,0,.9],
+  ["heart","red",93,76,64,14,.5],["bolt","yellow",21,24,52,-10,.8,"hm"],["arch","orange",70,87,66,0,.6],
+  ["asterisk","pink",24,87,58,0,.7],["semi","mint",66,6,76,8,.4,"hm"],["burst2","amber",76,28,56,0,1,"hm"],["quarter","lav",36,92,62,0,.5,"hm"]
+];
+const sec=document.getElementById("notes");
+STICKERS.forEach(([s,c,x,y,size,rot,depth,cls],i)=>{
+  const b=document.createElement("button");b.className="sticker "+(cls||"");b.setAttribute("aria-label","Decorative shape, press to spin");
+  b.style.cssText=`left:${x}%;top:${y}%;width:${size}px;height:${size}px;--d:${5+i%4}s`;b.dataset.depth=depth;b.dataset.rot=rot;
+  b.innerHTML=`<svg viewBox="0 0 100 100" fill="${COL[c]}" style="animation-delay:-${i*.7}s;transform:rotate(${rot}deg)">${SHAPES[s]}</svg>`;
+  b.addEventListener("click",()=>{b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")});
+  sec.appendChild(b);
+});
+/* cursor parallax */
+const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(!rm)sec.addEventListener("pointermove",e=>{
+  const r=sec.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+  sec.querySelectorAll(".sticker").forEach(s=>{const d=+s.dataset.depth*40;s.style.transform=`translate(${-dx*d}px,${-dy*d}px)`});
+});
+
+/* ---------- testimonials ---------- */
+const THEMES=["#b8f98f","#f3a6ee","#e8ff4a","#c4cbff","#ffd08a"];
+let notes=[
+  {n:"Neha D.",r:"Principal Product Manager",t:"Sahaj didn’t just build the interface — he helped us rethink the entire user journey. Every prototype felt alive, sharp, and effortless to test.",s:5,l:24,f:9},
+  {n:"Arjun S.",r:"Frontend Lead",t:"Clean components, zero hand-holding needed. The handoff was the smoothest I’ve had, and it shipped a week early.",s:5,l:18,f:6},
+  {n:"Meera K.",r:"Startup Founder",t:"We went from a rough idea to a demo investors could click through in days. The details made it feel like a real product.",s:5,l:31,f:12}
+];
+let cur=0,timer=null,paused=false,theme=notes.length;
+const AP=6000,stage=document.getElementById("stage"),dots=document.getElementById("dots");
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l3 7 7.5.6-5.7 4.9 1.8 7.4L12 17.5 5.4 21.4l1.8-7.4L1.5 9.1 9 8.5z"/></svg>';
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C3 14.5 1.5 8.5 6 5.3c2.8-1.8 5 0 6 2 1-2 3.2-3.8 6-2 4.500 3.200 3 9.200-6 15.700z"/></svg>';
+const FIRE='<svg viewBox="0 0 24 24"><path d="M12 22c-4.200 0-7-2.800-7-6.500 0-3 2-4.800 3.200-7 .600 1.200 1.200 1.800 2 2C10 7 11.500 4 14 2c0 3 3.500 5 4.500 8.500.600 2.200.5 3.200.5 5C19 19.200 16.200 22 12 22z"/></svg>';
+const SPARK='<svg class="spark" viewBox="0 0 100 100"><path d="M50 3C54 32 68 46 97 50C68 54 54 68 50 97C46 68 32 54 3 50C32 46 46 32 50 3Z" fill="#fff" stroke="#1b1d22" stroke-width="3" stroke-linejoin="round"/></svg>';
+const ini=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function build(){
+  stage.innerHTML=notes.map((o,i)=>`
+  <article class="card" data-i="${i}" style="--bg:${o.c||THEMES[i%THEMES.length]}" aria-label="Note ${i+1} of ${notes.length}">
+    ${SPARK}
+    <div class="stars" aria-label="${o.s} out of 5 stars">${[1,2,3,4,5].map(k=>STAR.replace("<svg",`<svg class="${k>o.s?"dim":""}"`)).join("")}</div>
+    <blockquote>“${esc(o.t)}”</blockquote>
+    <div class="who"><div class="avatar">${esc(ini(o.n))}</div><div><b>${esc(o.n)}</b><span>${esc(o.r)}</span></div>
+      <div class="react"><button class="like" aria-pressed="${!!o.lk}" aria-label="Like">${HEART}<span>${o.l}</span></button><button class="fire" aria-pressed="${!!o.fr}" aria-label="Fire">${FIRE}<span>${o.f}</span></button></div></div>
+  </article>`).join("");
+  stage.querySelectorAll(".card").forEach(c=>{
+    const i=+c.dataset.i,o=notes[i];
+    c.addEventListener("click",e=>{if(i!==cur&&!drag.moved)go(i)});
+    const bind=(sel,key,cnt,color)=>{const b=c.querySelector(sel);
+      if(o[key])b.classList.add("on");
+      b.addEventListener("click",e=>{e.stopPropagation();o[key]=!o[key];o[cnt]+=o[key]?1:-1;
+        b.classList.toggle("on",o[key]);b.setAttribute("aria-pressed",o[key]);b.querySelector("span").textContent=o[cnt];
+        if(o[key])burst(b,sel===".like"?HEART:FIRE,color)})};
+    bind(".like","lk","l","#ff2a3a");bind(".fire","fr","f","#ffab2e");
+  });
+  dots.innerHTML=notes.map((_,i)=>`<button class="dot" aria-label="Go to note ${i+1}"><i></i></button>`).join("");
+  dots.querySelectorAll(".dot").forEach((d,i)=>d.onclick=()=>go(i));
+  layout();
+}
+function layout(){
+  const n=notes.length,narrow=innerWidth<760,shift=narrow?16:60;
+  stage.querySelectorAll(".card").forEach((c,i)=>{
+    let o=((i-cur)%n+n)%n; if(o>n/2)o-=n;
+    const act=o===0,vis=Math.abs(o)<=1;
+    c.classList.toggle("active",act);c.classList.toggle("off",!vis);
+    c.style.opacity=vis?1:0;
+    c.style.zIndex=10-Math.abs(o);
+    const tx=-50+o*shift,rot=act?0:o*6,sc=act?1:.86;
+    c.style.transform=`translateX(${tx}%) translateY(${act?0:22}px) rotate(${rot}deg) scale(${sc})`;
+    c.style.filter=act?"none":"saturate(.85)";
+    c.setAttribute("aria-hidden",!act);
+  });
+  dots.querySelectorAll(".dot").forEach((d,i)=>{d.classList.toggle("on",i===cur);if(i===cur){const f=d.firstChild;f.style.animation="none";void f.offsetWidth;f.style.animation=""}});
+  dots.style.setProperty("--ap",AP+"ms");
+  dots.parentElement.classList.toggle("paused",paused);
+  schedule();
+}
+function go(i){cur=(i+notes.length)%notes.length;layout()}
+function schedule(){clearTimeout(timer);if(paused||rm)return;timer=setTimeout(()=>go(cur+1),AP)}
+document.getElementById("prev").onclick=()=>go(cur-1);
+document.getElementById("next").onclick=()=>go(cur+1);
+addEventListener("keydown",e=>{if(document.getElementById("dlg").open)return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+addEventListener("resize",layout);
+const hold=v=>{paused=v;layout()};
+stage.addEventListener("pointerenter",()=>hold(true));stage.addEventListener("pointerleave",()=>hold(false));
+
+/* drag / swipe */
+const drag={x:0,on:false,moved:false};
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag.on=true;drag.x=e.clientX;drag.moved=false});
+addEventListener("pointermove",e=>{if(drag.on&&Math.abs(e.clientX-drag.x)>8)drag.moved=true});
+addEventListener("pointerup",e=>{if(!drag.on)return;drag.on=false;const d=e.clientX-drag.x;
+  if(Math.abs(d)>50)go(cur+(d<0?1:-1));setTimeout(()=>drag.moved=false,0)});
+
+/* reaction burst */
+function burst(btn,svg,color){
+  if(rm)return;const r=btn.getBoundingClientRect();
+  for(let k=0;k<8;k++){const p=document.createElement("div");p.innerHTML=svg;const s=p.firstChild;
+    p.style.cssText=`position:fixed;left:${r.left+r.width/2-9}px;top:${r.top+r.height/2-9}px;width:18px;height:18px;pointer-events:none;z-index:30`;
+    s.style.cssText=`width:100%;height:100%;fill:${color}`;document.body.appendChild(p);
+    const a=Math.PI*2*k/8+Math.random()*.5,d=40+Math.random()*40;
+    p.animate([{transform:"translate(0,0) scale(.6)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-30}px) scale(1.3) rotate(${Math.random()*80-40}deg)`,opacity:0}],{duration:800,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>p.remove();}
+}
+
+/* add a note */
+const dlg=document.getElementById("dlg"),nm=document.getElementById("nm"),rl=document.getElementById("rl"),msg=document.getElementById("msg"),err=document.getElementById("err"),rate=document.getElementById("rate");
+let rating=5;
+rate.innerHTML=[1,2,3,4,5].map(k=>`<button type="button" data-k="${k}" role="radio" aria-label="${k} star${k>1?"s":""}">${STAR}</button>`).join("");
+const paint=()=>rate.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.k<=rating));
+rate.onclick=e=>{const b=e.target.closest("button");if(b){rating=+b.dataset.k;paint()}};paint();
+msg.oninput=()=>document.getElementById("cnt").textContent=msg.value.length+" / 160";
+document.getElementById("open").onclick=()=>{hold(true);dlg.showModal();nm.focus()};
+document.getElementById("cancel").onclick=()=>dlg.close();
+dlg.addEventListener("close",()=>hold(false));
+document.getElementById("form").onsubmit=e=>{
+  e.preventDefault();
+  if(!nm.value.trim()||msg.value.trim().length<10){err.textContent="Add your name and a note of at least 10 characters.";return}
+  err.textContent="";
+  notes.unshift({n:nm.value.trim(),r:rl.value.trim()||"Community member",t:msg.value.trim(),s:rating,l:0,f:0,c:THEMES[theme++%THEMES.length]});
+  cur=0;e.target.reset();rating=5;paint();document.getElementById("cnt").textContent="0 / 160";
+  dlg.close();build();toast("Note posted");
+};
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+build();
+</script>
+</body>
+</html>

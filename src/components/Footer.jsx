@@ -686,7 +686,7 @@ function SlideUpWordmarkLetter({ ch, idx, smoothProgress, reduced }) {
   );
 }
 
-export default function Footer({ currentPage, onNavigate }) {
+export default function Footer({ currentPage, onNavigate, onPlayTicTacToe }) {
   const shellRef = useRef(null);
   const reduced = useReducedMotion();
   const [buddhaOpen, setBuddhaOpen] = useState(false);
@@ -800,6 +800,22 @@ export default function Footer({ currentPage, onNavigate }) {
                 </React.Fragment>
               ))}
             </ul>
+          </div>
+
+          <div className="footer-game-challenge">
+            <span className="footer-challenge-blink">Challenge Sahaj</span>
+            <motion.button
+              type="button"
+              className="sp-rect-play-btn footer-ttt-btn"
+              onClick={onPlayTicTacToe}
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+              aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
+            >
+              <span>Play Tic-Tac-Toe</span>
+              <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
+            </motion.button>
           </div>
 
           <BuddhaJiFooter

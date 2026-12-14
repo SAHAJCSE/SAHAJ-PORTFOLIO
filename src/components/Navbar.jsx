@@ -1,15 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Sun, Moon, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
-import MobileEditorialSidebar from './MobileEditorialSidebar';
-import './BubbleMenu.css';
+import StaggeredMenu from './StaggeredMenu';
 
 const NAV_ITEMS = [
   { id: 'work', label: 'Work', doodle: 'circle', highlight: ASSETS.navHighlights.work },
   { id: 'sidequests', label: 'Sidequests', doodle: 'burst', highlight: ASSETS.navHighlights.sidequests },
   { id: 'about', label: 'About', doodle: 'underline', highlight: ASSETS.navHighlights.about },
+];
+
+const MOBILE_MENU_ITEMS = [
+  { id: 'home', label: 'Home', ariaLabel: 'Go to home page', link: '/' },
+  { id: 'work', label: 'Work', ariaLabel: 'View work and projects', link: '/work' },
+  { id: 'sidequests', label: 'Sidequests', ariaLabel: 'Explore sidequests', link: '/sidequests' },
+  { id: 'about', label: 'About', ariaLabel: 'Learn about Sahaj', link: '/about' },
+  { id: 'contact', label: 'Contact', ariaLabel: 'Get in touch', link: '#contact' },
+];
+
+const MOBILE_SOCIAL_ITEMS = [
+  { label: 'GitHub', link: 'https://github.com/SAHAJCSE' },
+  { label: 'LinkedIn', link: 'https://www.linkedin.com/in/sahaj-%E2%98%86-91a1b8419/' },
+  { label: 'Instagram', link: 'https://www.instagram.com/sahaj_pvt.67/' },
 ];
 
 export default function Navbar({
@@ -21,8 +34,6 @@ export default function Navbar({
   onToggleAI,
   introDone = true,
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
   const handleNavClick = (e, page) => {
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
@@ -31,12 +42,22 @@ export default function Navbar({
     onNavigate(page, x, y);
   };
 
-  const handleContactClick = (e) => {
-    e?.preventDefault?.();
+  const handleContactClick = () => {
     setTimeout(() => {
       const target = document.getElementById('contact') || document.querySelector('footer');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 220);
+    }, 260);
+  };
+
+  const handleMobileItemClick = (e, item) => {
+    if (item.id === 'contact') {
+      handleContactClick();
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+    onNavigate(item.id, x, y);
   };
 
   const handleThemeClick = (e) => {
@@ -47,8 +68,6 @@ export default function Navbar({
   };
 
   const isDark = theme === 'dark';
-  const menuBg = isDark ? '#1c1f24' : '#ffffff';
-  const menuContentColor = isDark ? '#f0f0f0' : '#111111';
 
   return (
     <>
@@ -143,81 +162,56 @@ export default function Navbar({
         </div>
       </nav>
 
-      {/* Phone Top Navbar (same look as before) + Animated Editorial Orange Sidebar (Phones Only) */}
+      {/* Phone-Only Navbar — React Bits StaggeredMenu (Phones <= 768px only) */}
       <div className="mobile-bubble-nav">
-        <nav className="bubble-menu fixed" aria-label="Mobile navigation">
-          <button
-            type="button"
-            className="bubble logo-bubble"
-            aria-label="Home"
-            onClick={(e) => {
-              setSidebarOpen(false);
-              handleNavClick(e, 'home');
-            }}
-            style={{ background: menuBg, color: menuContentColor }}
-          >
-            <span className="logo-content">
-              <img src={ASSETS.logoFace} alt="Sahaj" className="bubble-logo bubble-logo-round" />
-              <span
-                className={`bubble-brand-name ${introDone ? 'is-landed' : 'is-pending'}`}
-                data-sahaj-nav-brand="mobile"
+        <StaggeredMenu
+          position="right"
+          isFixed={true}
+          items={MOBILE_MENU_ITEMS}
+          socialItems={MOBILE_SOCIAL_ITEMS}
+          displaySocials={true}
+          displayItemNumbering={true}
+          colors={['#B497CF', '#5227FF']}
+          accentColor="#5227FF"
+          logoUrl={ASSETS.logoFace}
+          brandText="Sahaj"
+          brandLanded={introDone}
+          currentItemId={currentPage}
+          menuButtonColor={isDark ? '#f0f0f0' : '#16181d'}
+          openMenuButtonColor="#111111"
+          changeMenuColorOnOpen={true}
+          closeOnClickAway={true}
+          onLogoClick={(e) => handleNavClick(e, 'home')}
+          onItemClick={handleMobileItemClick}
+          headerActions={({ closeMenu }) => (
+            <>
+              <button
+                type="button"
+                className={`sm-quick-btn ${aiOpen ? 'active' : ''}`}
+                onClick={() => {
+                  closeMenu();
+                  onToggleAI();
+                }}
+                aria-expanded={aiOpen}
+                aria-label="Open S-AI assistant"
+                title="Ask Sahaj (S-AI)"
               >
-                Sahaj
-              </span>
-            </span>
-          </button>
+                <Sparkles size={15} color="#e87a2e" />
+              </button>
 
-          <div className="bubble-right-cluster">
-            <button
-              type="button"
-              className={`bubble bubble-action-btn ${aiOpen ? 'active' : ''}`}
-              onClick={onToggleAI}
-              aria-expanded={aiOpen}
-              aria-label="Open S-AI assistant"
-              title="Ask Sahaj (S-AI)"
-              style={{ background: menuBg, color: menuContentColor }}
-            >
-              <Sparkles size={16} color="#e87a2e" />
-            </button>
-
-            <button
-              type="button"
-              className="bubble bubble-action-btn"
-              onClick={handleThemeClick}
-              aria-label={isDark ? 'Switch to white mode' : 'Switch to dark mode'}
-              title={isDark ? 'White Mode' : 'Dark Mode'}
-              style={{ background: menuBg, color: menuContentColor }}
-            >
-              {isDark ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-
-            <button
-              type="button"
-              className={`bubble toggle-bubble menu-btn ${sidebarOpen ? 'open' : ''}`}
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Toggle navigation sidebar"
-              aria-expanded={sidebarOpen}
-              aria-pressed={sidebarOpen}
-              style={{ background: menuBg }}
-            >
-              <span className="menu-line" style={{ background: menuContentColor }} />
-              <span className="menu-line short" style={{ background: menuContentColor }} />
-            </button>
-          </div>
-        </nav>
-
-        <MobileEditorialSidebar
-          open={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          currentPage={currentPage}
-          onNavigate={onNavigate}
-          theme={theme}
-          onToggleTheme={onToggleTheme}
-          onToggleAI={onToggleAI}
-          onContact={handleContactClick}
+              <button
+                type="button"
+                className="sm-quick-btn"
+                onClick={handleThemeClick}
+                aria-label={isDark ? 'Switch to white mode' : 'Switch to dark mode'}
+                title={isDark ? 'White Mode' : 'Dark Mode'}
+              >
+                {isDark ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
+            </>
+          )}
         />
       </div>
     </>
   );
 }
-

@@ -97,6 +97,7 @@ export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [paused, setPaused] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [tttOpen, setTttOpen] = useState(false);
   const [introDone, setIntroDone] = useState(() => isSearchCrawler());
   const [hasUnboxed, setHasUnboxed] = useState(() => isSearchCrawler());
   const [wipeState, setWipeState] = useState(null);
@@ -243,9 +244,9 @@ export default function App() {
   const stageMotion =
     pageTransitionKind === 'pixel-circle'
       ? {
-          initial: { opacity: 0, scale: 0.965 },
+          initial: { opacity: 1, scale: 1 },
           animate: { opacity: 1, scale: 1 },
-          exit: { opacity: 0, scale: 1.02 },
+          exit: { opacity: 1, transition: { duration: 0.01 } },
         }
       : pageTransitionKind === 'pixel-gate'
         ? {
@@ -356,10 +357,14 @@ export default function App() {
 
         <CurvedMarquee />
 
-        <SahajPuzzleArena showTrigger={page === 'home'} />
-
-        <Footer currentPage={page} onNavigate={handleNavigate} />
+        <Footer
+          currentPage={page}
+          onNavigate={handleNavigate}
+          onPlayTicTacToe={() => setTttOpen(true)}
+        />
       </div>
+
+      <SahajPuzzleArena open={tttOpen} onClose={() => setTttOpen(false)} />
 
       {introDone && <BottomScrollBlur currentPage={page} />}
 

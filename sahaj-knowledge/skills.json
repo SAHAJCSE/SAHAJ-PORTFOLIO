@@ -1,0 +1,64 @@
+{
+  "categories": {
+    "frontend": [
+      "React",
+      "JavaScript",
+      "TypeScript",
+      "HTML5",
+      "CSS3",
+      "Tailwind CSS",
+      "Vite",
+      "Framer Motion",
+      "GSAP (ScrollTrigger)",
+      "UI/UX Design",
+      "Responsive Web Design",
+      "Creative Web Animations"
+    ],
+    "backend": [
+      "Java",
+      "REST APIs & Backend Logic",
+      "Node.js / Express",
+      "Supabase",
+      "JDBC",
+      "Firebase",
+      "Redis"
+    ],
+    "databases": [
+      "MySQL",
+      "SQL",
+      "DBMS"
+    ],
+    "aiAndAutomation": [
+      "AI Agent Orchestration",
+      "n8n",
+      "Make",
+      "OpenAI API",
+      "Claude API",
+      "Gemini API",
+      "Automation Workflows & Experiments"
+    ],
+    "programmingAndCoreCS": [
+      "Data Structures & Algorithms (DSA)",
+      "Problem Solving & Logic",
+      "Python",
+      "C",
+      "C++"
+    ],
+    "toolsAndDeployment": [
+      "Git & GitHub",
+      "Vercel",
+      "Netlify",
+      "Railway",
+      "Figma",
+      "Linux / CLI"
+    ]
+  },
+  "workflowStages": [
+    "Frontend Development — Creating interactive and responsive web experiences (React, JavaScript, HTML, CSS)",
+    "Backend Engineering — Building application logic and connecting systems (Java, APIs, Backend Logic)",
+    "Database Design — Organizing data and designing efficient databases (MySQL, SQL, DBMS)",
+    "AI & Automation — Exploring intelligent tools and automation workflows (AI, Automation, Experiments)",
+    "Problem Solving — Turning complex problems into simple solutions (DSA, Algorithms, Logic)",
+    "Build & Deploy — Turning ideas into working digital products (GitHub, Vercel, Projects)"
+  ]
+}

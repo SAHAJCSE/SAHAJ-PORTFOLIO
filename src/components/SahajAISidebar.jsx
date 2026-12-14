@@ -1,89 +1,27 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUp, RotateCcw } from 'lucide-react';
+import { matchPredefinedSAiAnswer } from '../data/sAiPredefined';
 
-const MAX_QUESTIONS = 10;
+const MAX_QUESTIONS = 20;
 
 const SUGGESTED_QUESTIONS = [
-  'What projects have you worked on?',
-  'How do you approach product strategy?',
-  'What are your favorite parts of design?',
-  'What are you most proud of?',
+  'Tell me about yourself',
+  'What projects have you built?',
+  'What is your tech stack & education?',
+  'Are you open to internships or collaborations?',
 ];
 
-const KNOWLEDGE_BASE = [
-  {
-    keywords: ['project', 'work', 'built', 'build', 'portfolio', 'shipped', 'made'],
-    answer:
-      'I build at the intersection of AI products, design systems, and frontend code. My featured projects include:\n\n• **AI agent in the taskbar (2026)** — an ambient system-tray companion built end-to-end in design & code.\n• **A scalable design system (2026)** — unified 9 error and recovery states into one accessible token spec.\n• **Quick view shortcuts (2025)** — high-craft interaction design for inline research previews.\n• **Desktop home experience (2025)** — calm notification grouping and daily planning.',
-    action: { label: 'View Work', page: 'work' },
-  },
-  {
-    keywords: ['strategy', 'approach', 'process', 'product', 'think', 'problem'],
-    answer:
-      'My approach to product strategy starts by building real interactive prototypes early rather than staying stuck in static slides. As a CSE student and builder, I pair user clarity with technical constraints from day one — simplifying edge cases (like system errors and latency states) before adding visual polish.',
-    action: { label: 'Read Case Study', page: 'work' },
-  },
-  {
-    keywords: ['favorite', 'favourite', 'design', 'love', 'enjoy', 'craft', 'animation', 'motion'],
-    answer:
-      'My favorite part of design is interaction craft — micro-animations, tactile physics, and turning complex AI workflows into calm, playful moments. I love sketching rough ideas in old notebooks first, then bringing them alive directly in React, CSS, and motion code.',
-    action: { label: 'Explore Sidequests', page: 'sidequests' },
-  },
-  {
-    keywords: ['proud', 'sonu', 'diesel', 'bathi', 'bhatti', 'dad', 'business', 'achievement', 'best', 'highlight'],
-    answer:
-      'One project I’m especially proud of is **Sonu Diesel Bhatti** (sonu-disel-bathi.vercel.app) — where I brought my dad’s business online completely on my own using tech. It taught me how to take a real-world business from offline to online, design for everyday customers, and ship end-to-end.',
-    action: { label: 'About Me', page: 'about' },
-  },
-  {
-    keywords: ['who', 'sahaj', 'about', 'you', 'cse', 'student', 'background', 'bio', 'education', 'school', 'college', 'university', 'chitkara', 'kendriya', 'kv', 'sirsa', '10th', '12th'],
-    answer:
-      'I’m **Sahaj** — a B.E. CSE student at **Chitkara University (2025 – 2029)**, product designer, and frontend builder. Before college, I completed my 10th (2023 – 2024) and 12th (2024 – 2025) from **Kendriya Vidyalaya No. 1, Air Force Station Sirsa (A.F.S.)**.',
-    action: { label: 'About Me & Education', page: 'about' },
-  },
-  {
-    keywords: ['skill', 'stack', 'tech', 'code', 'react', 'frontend', 'backend', 'java', 'sql', 'supabase', 'n8n', 'make', 'figma', 'tools', 'language'],
-    answer:
-      '• **Frontend**: React, TypeScript, HTML5 / CSS3, Tailwind, Vite\n• **Backend**: Supabase, Java, SQL, JDBC, Firebase, Redis\n• **AI & Automation**: n8n, Make, OpenAI / Claude API, AI Agent Orchestration\n• **Other**: Figma, Linux / CLI, Vercel, Netlify, Railway, GitHub, Python, C, C++',
-    action: { label: 'View Toolkit', page: 'about' },
-  },
-  {
-    keywords: ['sidequest', 'hobby', 'hobbies', 'fun', 'play', 'sketch', 'game', 'drawing', 'music', 'philosophy', 'psychology', 'badminton', 'sport'],
-    answer:
-      'Outside of tech, my hobbies are **Drawing**, **Gaming**, **Listening to Music**, **Philosophy**, **Psychology**, and playing **Badminton** — plus fun web Sidequests like **Frog Friend**, **In Full Bloom**, and **Tiny Games**!',
-    action: { label: 'My Hobbies & About', page: 'about' },
-  },
-  {
-    keywords: ['contact', 'email', 'hire', 'reach', 'linkedin', 'github', 'instagram', 'social', 'talk'],
-    answer:
-      'You can reach me anytime at **sahajsingh81844@gmail.com**, or connect via GitHub (**SAHAJCSE**), LinkedIn, and Instagram (**@sahaj_pvt.67**) in the footer below. Always happy to chat about AI product design, frontend engineering, or new collaborations!',
-  },
-];
+const ALLOWED_PAGES = new Set(['home', 'work', 'sidequests', 'about']);
 
-function getReplyForQuery(raw) {
-  const q = raw.toLowerCase();
-  let best = null;
-  let bestScore = 0;
-
-  for (const entry of KNOWLEDGE_BASE) {
-    let score = 0;
-    for (const kw of entry.keywords) {
-      if (q.includes(kw)) score += kw.length > 5 ? 2 : 1;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      best = entry;
-    }
+function isSafeExternalHref(href) {
+  if (typeof href !== 'string') return false;
+  try {
+    const parsed = new URL(href);
+    return parsed.protocol === 'https:' || parsed.protocol === 'mailto:';
+  } catch {
+    return false;
   }
-
-  if (best) return best;
-
-  return {
-    answer:
-      'Great question! I’m **S-AI**, Sahaj’s portfolio assistant. Sahaj is a CSE student, product designer, and frontend builder focused on AI products, design systems, and playful interactions.\n\nTry asking about his **projects**, **product strategy**, **tech stack**, **sidequests**, or **how to get in touch**!',
-    action: { label: 'Explore Work', page: 'work' },
-  };
 }
 
 function SparkleIcon() {
@@ -97,29 +35,64 @@ function SparkleIcon() {
   );
 }
 
+function renderInlineTokens(segment, keyPrefix) {
+  const tokenRegex = /(\*\*[^*]+\*\*|https:\/\/[^\s),]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+  const parts = segment.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    const key = `${keyPrefix}-${idx}`;
+
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={key}>{part.slice(2, -2)}</strong>;
+    }
+
+    if (part.startsWith('https://')) {
+      const cleanUrl = part.replace(/[.;:!?]+$/, '');
+      const trailing = part.slice(cleanUrl.length);
+      if (isSafeExternalHref(cleanUrl)) {
+        return (
+          <React.Fragment key={key}>
+            <a
+              href={cleanUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sai-inline-link"
+            >
+              {cleanUrl.replace(/^https:\/\//, '')}
+            </a>
+            {trailing}
+          </React.Fragment>
+        );
+      }
+    }
+
+    if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(part)) {
+      return (
+        <a key={key} href={`mailto:${part}`} className="sai-inline-link">
+          {part}
+        </a>
+      );
+    }
+
+    return <React.Fragment key={key}>{part}</React.Fragment>;
+  });
+}
+
 function FormattedAnswer({ text }) {
-  const paragraphs = text.split('\n\n');
+  const paragraphs = String(text || '').split(/\n{2,}/);
   return (
     <div className="sai-answer-text">
       {paragraphs.map((p, idx) => {
         const lines = p.split('\n');
         return (
           <p key={idx}>
-            {lines.map((line, lIdx) => {
-              const parts = line.split(/(\*\*[^*]+\*\*)/g);
-              return (
-                <React.Fragment key={lIdx}>
-                  {parts.map((part, pIdx) =>
-                    part.startsWith('**') && part.endsWith('**') ? (
-                      <strong key={pIdx}>{part.slice(2, -2)}</strong>
-                    ) : (
-                      part
-                    )
-                  )}
-                  {lIdx < lines.length - 1 && <br />}
-                </React.Fragment>
-              );
-            })}
+            {lines.map((line, lIdx) => (
+              <React.Fragment key={lIdx}>
+                {renderInlineTokens(line, `${idx}-${lIdx}`)}
+                {lIdx < lines.length - 1 && <br />}
+              </React.Fragment>
+            ))}
           </p>
         );
       })}
@@ -133,6 +106,7 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
   const [typing, setTyping] = useState(false);
   const bodyRef = useRef(null);
   const inputRef = useRef(null);
+  const abortRef = useRef(null);
 
   const userCount = messages.filter((m) => m.role === 'user').length;
   const limitReached = userCount >= MAX_QUESTIONS;
@@ -156,28 +130,111 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
     }
   }, [messages, typing]);
 
-  const askQuestion = (text) => {
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
+  }, []);
+
+  const askQuestion = async (text) => {
     const trimmed = text.trim();
     if (!trimmed || typing || limitReached) return;
+
+    const history = messages
+      .filter((m) => !m.isError && (m.role === 'user' || m.role === 'ai'))
+      .slice(-10)
+      .map((m) => ({
+        role: m.role === 'ai' ? 'assistant' : 'user',
+        content: m.text,
+      }));
 
     const userMsg = { id: Date.now(), role: 'user', text: trimmed };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setTyping(true);
 
-    setTimeout(() => {
-      const reply = getReplyForQuery(trimmed);
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const appendPredefinedOrError = (fallbackErrorText) => {
+      const predefined = matchPredefinedSAiAnswer(trimmed);
+      if (predefined) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            role: 'ai',
+            text: predefined.reply,
+            action: predefined.action ?? null,
+          },
+        ]);
+        return;
+      }
+
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
           role: 'ai',
-          text: reply.answer,
-          action: reply.action,
+          text: fallbackErrorText,
+          isError: true,
         },
       ]);
+    };
+
+    try {
+      const response = await fetch('/api/s-ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: trimmed, history }),
+        signal: controller.signal,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || typeof data.reply !== 'string') {
+        const errorText =
+          typeof data.error === 'string' && data.error.trim()
+            ? data.error
+            : 'Live AI is currently unavailable. Try asking about my background, projects, tech stack, education, opportunities, or contact info!';
+        appendPredefinedOrError(errorText);
+        return;
+      }
+
+      const safeAction =
+        data.action && typeof data.action === 'object' && typeof data.action.label === 'string'
+          ? {
+              label: data.action.label,
+              page: ALLOWED_PAGES.has(data.action.page) ? data.action.page : undefined,
+              href: isSafeExternalHref(data.action.href) ? data.action.href : undefined,
+            }
+          : null;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          role: 'ai',
+          text: data.reply,
+          action: safeAction && (safeAction.page || safeAction.href) ? safeAction : null,
+        },
+      ]);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      appendPredefinedOrError(
+        'Live AI could not be reached right now. Try asking about my background, projects, tech stack, education, opportunities, or contact info!'
+      );
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
       setTyping(false);
-    }, 380);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -186,6 +243,10 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
   };
 
   const handleReset = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
     setMessages([]);
     setInput('');
     setTyping(false);
@@ -283,9 +344,12 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
                       transition={{ duration: 0.24 }}
                     >
                       {m.role === 'ai' ? (
-                        <div className="sai-ai-bubble">
+                        <div
+                          className={`sai-ai-bubble${m.isError ? ' sai-error-bubble' : ''}`}
+                          role={m.isError ? 'alert' : undefined}
+                        >
                           <FormattedAnswer text={m.text} />
-                          {m.action && (
+                          {m.action?.page && (
                             <button
                               type="button"
                               className="sai-action-pill"
@@ -293,6 +357,16 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
                             >
                               {m.action.label} →
                             </button>
+                          )}
+                          {!m.action?.page && m.action?.href && (
+                            <a
+                              href={m.action.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="sai-action-pill"
+                            >
+                              {m.action.label} ↗
+                            </a>
                           )}
                         </div>
                       ) : (
@@ -321,8 +395,9 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  maxLength={800}
                   placeholder={limitReached ? 'Limit reached — reset to ask more' : 'Ask me anything...'}
-                  disabled={limitReached}
+                  disabled={limitReached || typing}
                   aria-label="Ask Sahaj AI anything"
                 />
                 <button
@@ -348,4 +423,3 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
     </AnimatePresence>
   );
 }
-

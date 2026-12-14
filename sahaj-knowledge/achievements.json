@@ -1,0 +1,17 @@
+{
+  "verifiedAchievements": [
+    {
+      "title": "Academic Excellence — 9.86 CGPA",
+      "detail": "Maintaining a 9.86 CGPA through the 3rd semester of B.Tech Computer Science and Engineering at Chitkara University."
+    },
+    {
+      "title": "End-to-End Real-World Web Launch (Sonu Diesel Bhatti)",
+      "detail": "Independently designed, built, and deployed Sonu Diesel Bhatti (https://sonu-disel-bathi.vercel.app/) from scratch to take an offline business online."
+    },
+    {
+      "title": "Interactive Portfolio & S-AI Assistant",
+      "detail": "Built an interactive developer portfolio with custom motion design, creative tools, and a grounded server-side AI assistant (S-AI)."
+    }
+  ],
+  "note": "Do not invent hackathon wins, awards, certifications, or competition rankings that are not explicitly verified here."
+}

@@ -1,0 +1,20 @@
+{
+  "formalEmployment": [],
+  "employmentStatus": "Currently a 3rd-semester B.Tech CSE student with no formal full-time corporate employment listed yet.",
+  "handsOnExperience": [
+    {
+      "role": "Independent Full-Stack & Product Builder",
+      "period": "Ongoing",
+      "summary": "Designing and shipping real-world web projects independently — including taking Sonu Diesel Bhatti online end-to-end, building full-stack prototypes, exploring AI automation workflows, and crafting interactive web experiences."
+    },
+    {
+      "role": "Peer Learning & Student Collaboration",
+      "period": "Ongoing",
+      "summary": "Helping fellow students learn programming, web development, and problem-solving concepts."
+    }
+  ],
+  "openSource": {
+    "githubUrl": "https://github.com/SAHAJCSE",
+    "status": "Interested in open-source contributions, sharing projects publicly on GitHub, and collaborating with other developers. Specific merged external PR counts or repository stats are not stored in S-AI's static knowledge base — visitors can view the latest public activity directly on GitHub."
+  }
+}

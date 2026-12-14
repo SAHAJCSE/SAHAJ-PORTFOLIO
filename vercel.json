@@ -1,7 +1,12 @@
 {
+  "functions": {
+    "api/s-ai/chat.ts": {
+      "includeFiles": "sahaj-knowledge/**"
+    }
+  },
   "rewrites": [
     {
-      "source": "/((?!google020221bfdb1069c8\\.html|robots\\.txt|sitemap\\.xml|site\\.webmanifest|assets/).*)",
+      "source": "/((?!api/|google020221bfdb1069c8\\.html|robots\\.txt|sitemap\\.xml|site\\.webmanifest|assets/).*)",
       "destination": "/index.html"
     }
   ]

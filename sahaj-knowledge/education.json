@@ -1,0 +1,25 @@
+{
+  "current": {
+    "degree": "B.Tech / B.E. in Computer Science and Engineering (CSE)",
+    "institution": "Chitkara University",
+    "institutionUrl": "https://www.chitkara.edu.in/",
+    "period": "2025 – 2029",
+    "currentSemester": "3rd semester",
+    "currentCGPA": "9.86",
+    "expectedGraduation": "2029"
+  },
+  "previous": [
+    {
+      "level": "Class XII (Senior Secondary)",
+      "institution": "Kendriya Vidyalaya No. 1, Air Force Station (A.F.S.) Sirsa",
+      "institutionUrl": "https://no1sirsa.kvs.ac.in/",
+      "period": "2024 – 2025"
+    },
+    {
+      "level": "Class X (Secondary School)",
+      "institution": "Kendriya Vidyalaya No. 1, Air Force Station (A.F.S.) Sirsa",
+      "institutionUrl": "https://no1sirsa.kvs.ac.in/",
+      "period": "2023 – 2024"
+    }
+  ]
+}

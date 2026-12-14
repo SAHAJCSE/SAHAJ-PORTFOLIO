@@ -1,0 +1,71 @@
+{
+  "portfolioCuratedWorkNote": "The main Work case-study showcase on the portfolio is currently being updated with verified real-world write-ups; placeholder/mock case studies were intentionally removed. Visitors can also inspect active repositories and experiments on GitHub (https://github.com/SAHAJCSE).",
+  "projects": [
+    {
+      "name": "Sonu Diesel Bhatti",
+      "description": "A live web platform built from scratch to bring an offline traditional business online with a clean, customer-friendly experience.",
+      "problemSolved": "Helped a real-world offline business transition online so everyday customers can discover and engage with the business digitally.",
+      "technologies": [
+        "React",
+        "HTML5 / CSS3",
+        "JavaScript",
+        "Vercel"
+      ],
+      "features": [
+        "Responsive customer-facing storefront and business information experience",
+        "Clean digital presentation tailored for everyday real-world customers",
+        "End-to-end deployment on Vercel"
+      ],
+      "githubUrl": "unknown",
+      "liveDemoUrl": "https://sonu-disel-bathi.vercel.app/",
+      "status": "Live / deployed web application",
+      "sahajContribution": "Sole designer and developer — conceptualized, designed, built, and deployed the entire platform independently from scratch."
+    },
+    {
+      "name": "Sahaj Interactive Developer Portfolio & S-AI",
+      "description": "Personal portfolio website featuring custom page transitions, scroll-driven animations, interactive creative sidequests, and S-AI, a server-side portfolio AI assistant.",
+      "problemSolved": "Creates an engaging, memorable, and interactive way for recruiters, collaborators, and visitors to explore Sahaj's background, engineering process, and skills.",
+      "technologies": [
+        "React",
+        "Vite",
+        "Express",
+        "TypeScript",
+        "Framer Motion",
+        "GSAP ScrollTrigger",
+        "Gemini API",
+        "CSS3",
+        "Vercel"
+      ],
+      "features": [
+        "Custom interactive animations (isometric unboxing hero, scroll-drawn developer journey path, custom route transitions)",
+        "S-AI personal assistant grounded in a structured server-side knowledge base",
+        "Interactive creative toys including a Mandala drawing studio, puzzle arena, and visitor feedback slider",
+        "Full Light and Dark theme support with responsive mobile sidebar navigation"
+      ],
+      "githubUrl": "https://github.com/SAHAJCSE",
+      "liveDemoUrl": "https://sahaj67.vercel.app/",
+      "status": "Active / continuously evolving",
+      "sahajContribution": "Designed and engineered end-to-end across UI/UX, animations, frontend architecture, and server-side AI integration."
+    },
+    {
+      "name": "Sidequests & Creative Web Experiments",
+      "description": "A collection of playful creative experiments and visual prototypes showcased in the Sidequests section, including Frog Friend (3D illustration), In Full Bloom (interactive web toy), Stamp Series (graphic design), Unfiltered (trailer edit), Sketchbooks (scanned pages), and Tiny Games (prototypes).",
+      "problemSolved": "Provides a creative playground to explore motion, illustration, playful interactions, and rapid prototyping outside formal coursework.",
+      "technologies": [
+        "React",
+        "HTML5 Canvas / SVG",
+        "CSS3",
+        "Framer Motion"
+      ],
+      "features": [
+        "Exploratory interactive prototypes and visual experiments",
+        "Interactive Mandala art studio in the Hobbies showcase"
+      ],
+      "githubUrl": "https://github.com/SAHAJCSE",
+      "liveDemoUrl": "https://sahaj67.vercel.app/sidequests",
+      "status": "Creative prototypes and ongoing experiments (not completed production applications)",
+      "sahajContribution": "Personal creative explorations designed and prototyped by Sahaj."
+    }
+  ],
+  "missingProjectGuidance": "If a visitor asks about a specific project not listed in this file (for example a finance app, mobile app, or another repository not documented here), clearly state that details about that project are not currently in S-AI's verified portfolio records and invite them to check Sahaj's GitHub (https://github.com/SAHAJCSE) or reach out directly."
+}
