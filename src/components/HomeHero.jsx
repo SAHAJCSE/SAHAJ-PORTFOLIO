@@ -9,6 +9,7 @@ import HomeFeedbackSlider from './HomeFeedbackSlider';
 import DeveloperJourneySection from './DeveloperJourneySection';
 import GitHubActivitySection from './GitHubActivitySection';
 import CuteEyeGuy from './CuteEyeGuy';
+import ToolMarqueeStrip from './ToolMarqueeStrip';
 
 const DOT_COLORS = ['#3b6df0', '#ff4b3a', '#d4f03a'];
 
@@ -587,6 +588,9 @@ export default function HomeHero({
 
       {/* What Users Say — Single-Card Work-Style Slider + Live Add Your Thoughts */}
       <HomeFeedbackSlider />
+
+      {/* Tools & AI Stack Marquee Strip — Right Above Sidequests */}
+      <ToolMarqueeStrip />
 
       {/* Little Showcase of Sidequests */}
       <section className="home-sq-section" aria-label="Sidequests preview">

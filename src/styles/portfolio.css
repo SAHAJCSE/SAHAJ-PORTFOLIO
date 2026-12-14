@@ -9172,7 +9172,7 @@ main {
   top: 0;
   width: min(540px, 86vw);
   padding: 28px 30px 26px;
-  background: var(--cn-bg);
+  background: #ffffff;
   color: var(--cn-ink);
   border: 2px solid var(--cn-ink);
   border-radius: 26px;
@@ -9695,15 +9695,15 @@ main {
    ========================================================= */
 .eyeguy-w {
   display: inline-block;
-  vertical-align: -0.16em;
-  margin-left: 0.06em;
+  vertical-align: -0.28em;
+  margin-left: 0.1em;
   line-height: 0;
 }
 
 .eyeguy-pal {
   display: inline-block;
-  width: 0.92em;
-  height: 0.92em;
+  width: 1.32em;
+  height: 1.32em;
   aspect-ratio: 1;
   cursor: pointer;
   user-select: none;
@@ -9851,6 +9851,166 @@ main {
   .eyeguy-body,
   .eyeguy-shadow,
   .eyeguy-blink {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   TOOL & AI LOGO MARQUEE STRIP (ABOVE SIDEQUESTS)
+   ========================================================= */
+.tool-marquee-section {
+  --tm-bg: #ffffff;
+  --tm-border: #d8dce3;
+  --gh-corner: #9ca3af;
+  --tm-mono: #141518;
+  --tm-mono-inv: #ffffff;
+  --tm-cursor-top: #373c47;
+  --tm-cursor-side: #20242c;
+
+  position: relative;
+  width: 100%;
+  background: var(--tm-bg);
+  border-top: 1px solid var(--tm-border);
+  border-bottom: 1px solid var(--tm-border);
+  padding: 40px 0;
+  overflow: visible;
+}
+
+.tool-marquee-section + .home-sq-section {
+  border-top: 0;
+}
+
+:root[data-theme='dark'] .tool-marquee-section {
+  --tm-bg: #0a0b0d;
+  --tm-border: #2b2f36;
+  --gh-corner: #4e545f;
+  --tm-mono: #e5e7eb;
+  --tm-mono-inv: #0a0b0d;
+  --tm-cursor-top: #f8fafc;
+  --tm-cursor-side: #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tool-marquee-section {
+    --tm-bg: #0a0b0d;
+    --tm-border: #2b2f36;
+    --gh-corner: #4e545f;
+    --tm-mono: #e5e7eb;
+    --tm-mono-inv: #0a0b0d;
+    --tm-cursor-top: #f8fafc;
+    --tm-cursor-side: #cbd5e1;
+  }
+}
+
+.tool-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.tool-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: toolMarqueeScroll 26s linear infinite;
+  will-change: transform;
+}
+
+.tool-marquee-viewport:hover .tool-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes toolMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tool-marquee-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(56px, 7.6vw, 112px);
+  padding-right: clamp(56px, 7.6vw, 112px);
+}
+
+.tool-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  opacity: 0.94;
+}
+
+.tool-marquee-item:hover {
+  transform: translateY(-3px) scale(1.09);
+  opacity: 1;
+}
+
+.tm-logo-svg {
+  width: clamp(34px, 3.6vw, 44px);
+  height: clamp(34px, 3.6vw, 44px);
+  display: block;
+}
+
+.tm-claude-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Menlo', monospace;
+  font-size: clamp(0.84rem, 1.15vw, 0.98rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: var(--tm-mono);
+  user-select: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .tool-marquee-section {
+    padding: 28px 0;
+  }
+
+  .tool-marquee-group {
+    gap: 44px;
+    padding-right: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-marquee-track {
     animation: none !important;
   }
 }

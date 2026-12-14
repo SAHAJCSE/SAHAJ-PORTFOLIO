@@ -9,7 +9,7 @@ import {
 const AUTOPLAY_MS = 6000;
 const REACTIONS_STORAGE_KEY = 'sahaj-community-notes-reactions';
 
-const CARD_THEMES = ['#b8f98f', '#f3a6ee', '#e8ff4a', '#c4cbff', '#ffd08a'];
+const CARD_THEMES = ['#ffffff'];
 
 const DEFAULT_NOTES = [
   {
@@ -20,7 +20,7 @@ const DEFAULT_NOTES = [
     s: 5,
     l: 24,
     f: 9,
-    c: '#b8f98f',
+    c: '#ffffff',
   },
   {
     id: 'cn-arjun',
@@ -30,7 +30,7 @@ const DEFAULT_NOTES = [
     s: 5,
     l: 18,
     f: 6,
-    c: '#f3a6ee',
+    c: '#ffffff',
   },
   {
     id: 'cn-meera',
@@ -40,7 +40,7 @@ const DEFAULT_NOTES = [
     s: 5,
     l: 31,
     f: 12,
-    c: '#e8ff4a',
+    c: '#ffffff',
   },
 ];
 
@@ -167,16 +167,16 @@ export default function HomeFeedbackSlider() {
       s: Math.max(1, Math.min(5, Number(entry.rating) || 5)),
       l: 0,
       f: 0,
-      c: entry.bg || CARD_THEMES[(DEFAULT_NOTES.length + idx) % CARD_THEMES.length],
+      c: '#ffffff',
     }));
 
-    return [...visitorNotes, ...DEFAULT_NOTES].map((note, idx) => {
+    return [...visitorNotes, ...DEFAULT_NOTES].map((note) => {
       const saved = reactions[note.id] || {};
       const lk = Boolean(saved.lk);
       const fr = Boolean(saved.fr);
       return {
         ...note,
-        c: note.c || CARD_THEMES[idx % CARD_THEMES.length],
+        c: '#ffffff',
         lk,
         fr,
         likeCount: note.l + (lk ? 1 : 0),
