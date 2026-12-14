@@ -8,12 +8,15 @@ import AboutPage from './components/AboutPage';
 import Footer from './components/Footer';
 import WipeOverlay from './components/WipeOverlay';
 import PixelThemeOverlay from './components/PixelThemeOverlay';
+import PixelCircleOverlay from './components/PixelCircleOverlay';
+import PixelGateOverlay from './components/PixelGateOverlay';
+import ZigzagTransitionOverlay from './components/ZigzagTransitionOverlay';
+import ScribbleRibbonOverlay from './components/ScribbleRibbonOverlay';
 import TileLoaderOverlay from './components/TileLoaderOverlay';
 import IntroPreloader from './components/IntroPreloader';
 import BottomScrollBlur from './components/BottomScrollBlur';
 import SahajAISidebar from './components/SahajAISidebar';
 import CurvedMarquee from './components/CurvedMarquee';
-import NewProjectBanner from './components/NewProjectBanner';
 import SahajPuzzleArena from './components/SahajPuzzleArena';
 
 const PAGES = ['home', 'work', 'sidequests', 'about'];
@@ -98,8 +101,11 @@ export default function App() {
   const [hasUnboxed, setHasUnboxed] = useState(() => isSearchCrawler());
   const [wipeState, setWipeState] = useState(null);
   const [tileRun, setTileRun] = useState(null);
+  const [scribbleRun, setScribbleRun] = useState(null);
+  const [pageTransitionKind, setPageTransitionKind] = useState('slide-rtl');
   const busyRef = useRef(false);
   const midpointActionRef = useRef(null);
+  const scribbleBusyRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -132,11 +138,33 @@ export default function App() {
     setWipeState({ x, y, label, variant, mode, id: Date.now() });
   }, []);
 
-  const startTileLoader = useCallback((action) => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    midpointActionRef.current = action;
-    setTileRun({ id: Date.now() });
+  const handleWipeMidpoint = useCallback(() => {
+    midpointActionRef.current?.();
+  }, []);
+
+  const handleWipeComplete = useCallback(() => {
+    midpointActionRef.current = null;
+    busyRef.current = false;
+    setWipeState(null);
+  }, []);
+
+  const handleToggleAI = useCallback(() => {
+    if (aiOpen) {
+      setAiOpen(false);
+      return;
+    }
+    if (scribbleBusyRef.current) return;
+    scribbleBusyRef.current = true;
+    setScribbleRun({ id: Date.now(), label: 'S-AI' });
+  }, [aiOpen]);
+
+  const handleScribbleMidpoint = useCallback(() => {
+    setAiOpen(true);
+  }, []);
+
+  const handleScribbleComplete = useCallback(() => {
+    scribbleBusyRef.current = false;
+    setScribbleRun(null);
   }, []);
 
   const handleNavigate = useCallback(
@@ -150,15 +178,32 @@ export default function App() {
           window.history.pushState({ page: targetPage }, '', targetPath);
         }
       };
-      if (targetPage === 'about') {
-        startTileLoader(navigateAction);
+
+      const label = targetPage === 'home' ? 'Home' : targetPage[0].toUpperCase() + targetPage.slice(1);
+      const wipeVariant = 'dark';
+
+      if (targetPage === 'work') {
+        setPageTransitionKind('pixel-circle');
+        startWipe(x, y, label, wipeVariant, navigateAction, 'pixel-circle');
         return;
       }
-      const label = targetPage === 'home' ? 'Home' : targetPage[0].toUpperCase() + targetPage.slice(1);
-      const wipeVariant = theme === 'dark' ? 'light' : 'dark';
-      startWipe(x, y, label, wipeVariant, navigateAction, 'zoom');
+
+      if (targetPage === 'sidequests') {
+        setPageTransitionKind('pixel-gate');
+        startWipe(x, y, label, wipeVariant, navigateAction, 'pixel-gate');
+        return;
+      }
+
+      if (targetPage === 'about') {
+        setPageTransitionKind('zigzag');
+        startWipe(x, y, label, wipeVariant, navigateAction, 'zigzag');
+        return;
+      }
+
+      setPageTransitionKind('slide-rtl');
+      startWipe(x, y, label, wipeVariant, navigateAction, 'slide-rtl');
     },
-    [page, theme, startWipe, startTileLoader]
+    [page, startWipe]
   );
 
   const handleToggleTheme = useCallback(
@@ -195,33 +240,75 @@ export default function App() {
     };
   }, [page, handleNavigate]);
 
+  const stageMotion =
+    pageTransitionKind === 'pixel-circle'
+      ? {
+          initial: { opacity: 0, scale: 0.965 },
+          animate: { opacity: 1, scale: 1 },
+          exit: { opacity: 0, scale: 1.02 },
+        }
+      : pageTransitionKind === 'pixel-gate'
+        ? {
+            initial: { opacity: 0, scale: 0.98 },
+            animate: { opacity: 1, scale: 1 },
+            exit: { opacity: 0, scale: 1.015 },
+          }
+        : {
+            initial: { opacity: 0, x: 76 },
+            animate: { opacity: 1, x: 0 },
+            exit: { opacity: 0, x: -76 },
+          };
+
+  const isStandardWipe =
+    wipeState &&
+    wipeState.mode !== 'pixel' &&
+    wipeState.mode !== 'pixel-circle' &&
+    wipeState.mode !== 'pixel-gate' &&
+    wipeState.mode !== 'zigzag';
+
   return (
     <>
       {!introDone && <IntroPreloader onComplete={() => setIntroDone(true)} />}
 
       <WipeOverlay
-        wipeState={wipeState?.mode === 'pixel' ? null : wipeState}
-        onMidpoint={() => midpointActionRef.current?.()}
-        onComplete={() => {
-          midpointActionRef.current = null;
-          busyRef.current = false;
-          setWipeState(null);
-        }}
+        wipeState={isStandardWipe ? wipeState : null}
+        onMidpoint={handleWipeMidpoint}
+        onComplete={handleWipeComplete}
+      />
+
+      <PixelCircleOverlay
+        wipeState={wipeState?.mode === 'pixel-circle' ? wipeState : null}
+        onMidpoint={handleWipeMidpoint}
+        onComplete={handleWipeComplete}
+      />
+
+      <PixelGateOverlay
+        wipeState={wipeState?.mode === 'pixel-gate' ? wipeState : null}
+        onMidpoint={handleWipeMidpoint}
+        onComplete={handleWipeComplete}
+      />
+
+      <ZigzagTransitionOverlay
+        wipeState={wipeState?.mode === 'zigzag' ? wipeState : null}
+        onMidpoint={handleWipeMidpoint}
+        onComplete={handleWipeComplete}
+      />
+
+      <ScribbleRibbonOverlay
+        activeRun={scribbleRun}
+        onMidpoint={handleScribbleMidpoint}
+        onComplete={handleScribbleComplete}
       />
 
       <PixelThemeOverlay
         wipeState={wipeState?.mode === 'pixel' ? wipeState : null}
-        onMidpoint={() => midpointActionRef.current?.()}
-        onComplete={() => {
-          midpointActionRef.current = null;
-          busyRef.current = false;
-          setWipeState(null);
-        }}
+        onMidpoint={handleWipeMidpoint}
+        onComplete={handleWipeComplete}
       />
 
       <TileLoaderOverlay
         activeRun={tileRun}
-        onMidpoint={() => midpointActionRef.current?.()}
+        onMidpoint={handleWipeMidpoint}
         onComplete={() => {
           midpointActionRef.current = null;
           busyRef.current = false;
@@ -236,7 +323,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={handleToggleTheme}
           aiOpen={aiOpen}
-          onToggleAI={() => setAiOpen((v) => !v)}
+          onToggleAI={handleToggleAI}
           introDone={introDone}
         />
 
@@ -245,10 +332,10 @@ export default function App() {
             <motion.div
               key={page}
               className="page-zoom-stage"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              initial={stageMotion.initial}
+              animate={stageMotion.animate}
+              exit={stageMotion.exit}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             >
               {page === 'home' && (
                 <HomeHero
@@ -268,8 +355,6 @@ export default function App() {
         </main>
 
         <CurvedMarquee />
-
-        <NewProjectBanner onNavigate={handleNavigate} />
 
         <SahajPuzzleArena showTrigger={page === 'home'} />
 

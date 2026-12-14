@@ -2,8 +2,6 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import ScrollBlurReveal from './ScrollBlurReveal';
 
-const PUZZLE_BG_SRC = '/assets/aistudio/2fc6706004fe899333fdac8217e0fc3e_e6364ad5.jpg';
-
 /* ─── Gentle Web Audio Pencil / Pen & Victory Chimes ─── */
 let sharedAudioCtx = null;
 
@@ -812,26 +810,20 @@ export default function SahajPuzzleArena({ showTrigger = true }) {
           >
             <div className="sp-challenge-head">
               <h3 className="sp-challenge-title">Let&apos;s play a game</h3>
-              <p className="sp-challenge-sub">Think you can beat Sahaj? Challenge me ↓</p>
+              <p className="sp-challenge-sub">Think you can beat Sahaj? Challenge me</p>
             </div>
 
             <motion.button
               type="button"
-              className="sp-puzzle-art-trigger"
+              className="sp-rect-play-btn"
               onClick={() => setOpen(true)}
-              whileHover={{ scale: 1.03, y: -3 }}
+              whileHover={{ y: -3, scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-              aria-label="Open Sahaj's hand-drawn Tic-Tac-Toe game"
+              aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
             >
-              <img
-                src={PUZZLE_BG_SRC}
-                alt=""
-                className="sp-puzzle-art-bg"
-                aria-hidden="true"
-                draggable={false}
-              />
-              <span className="sp-puzzle-art-text">Puzzle</span>
+              <span>Play Tic-Tac-Toe</span>
+              <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
             </motion.button>
           </ScrollBlurReveal>
         </section>

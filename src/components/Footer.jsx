@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+} from 'framer-motion';
+import { X } from 'lucide-react';
 
 const GMAIL_HREF =
   'https://mail.google.com/mail/?view=cm&fs=1&to=sahajsingh81844@gmail.com&su=Hi%20Sahaj';
@@ -7,46 +16,88 @@ const GMAIL_HREF =
 const CROWN_SRC = '/assets/aistudio/b26e977cc8bf393b45fdcc1444efc3d0_1d9ef3f8.jpg';
 const BUDDHA_SRC = '/assets/aistudio/file_0000000078708211872bf0e64e67bc27_db175fc1.png';
 
+const BUDDHA_TEACHINGS = [
+  {
+    title: 'Be fully present',
+    body: 'Real peace and honest craft happen right here in this moment—not by stressing over yesterday or racing ahead to tomorrow.',
+  },
+  {
+    title: 'Stay calm inside the noise',
+    body: 'Peace isn’t the absence of chaos; it is training your mind to respond with clarity instead of reacting in haste.',
+  },
+  {
+    title: 'Build without ego',
+    body: 'Pour genuine care into your work while letting go of attachment to praise, comparison, or perfection.',
+  },
+  {
+    title: 'Lead with quiet compassion',
+    body: 'Kindness and empathy toward every person—and every living being—is the truest measure of strength.',
+  },
+  {
+    title: 'Grow patiently, step by step',
+    body: 'Consistent mindful effort beats burnout; small honest steps each day reshape who you become.',
+  },
+  {
+    title: 'Walk your own path with awareness',
+    body: 'Question gently, stay curious, and test everything against your own lived wisdom rather than following blindly.',
+  },
+];
+
 function BrandIcon({ id, className = 'footer-logo-svg' }) {
   switch (id) {
     case 'email':
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-          <rect x="2" y="2" width="20" height="20" rx="5" fill="#ffffff" />
-          <path d="M5.2 17.5V9.8l6.8 5 6.8-5v7.7a1.3 1.3 0 01-1.3 1.3h-1.8v-5.7L12 15.8l-3.7-2.7v5.7H6.5a1.3 1.3 0 01-1.3-1.3z" fill="#ea4335" opacity="0.12" />
-          <path d="M5.2 17.6V10.1l2.8 2.1v6.6H6.4a1.2 1.2 0 01-1.2-1.2z" fill="#4285f4" />
-          <path d="M16 18.8v-6.6l2.8-2.1v7.5a1.2 1.2 0 01-1.2 1.2H16z" fill="#34a853" />
-          <path d="M16 12.2l2.8-2.1V8.4a1.4 1.4 0 00-2.25-1.1L16 7.7v4.5z" fill="#fbbc04" />
-          <path d="M8 12.2V7.7l4 3 4-3v4.5l-4 3-4-3z" fill="#ea4335" />
-          <path d="M5.2 8.4v1.7L8 12.2V7.7l-.55-.4A1.4 1.4 0 005.2 8.4z" fill="#c5221f" />
+          <circle cx="12" cy="12" r="12" fill="#ffffff" />
+          <g transform="translate(12 12) scale(0.92) translate(-12 -12)">
+            <path
+              d="M5 17.5V9.7l7 5.1 7-5.1v7.8a1.3 1.3 0 01-1.3 1.3h-1.8v-5.7L12 15.8l-3.9-2.7v5.7H6.3A1.3 1.3 0 015 17.5z"
+              fill="#ea4335"
+              opacity="0.12"
+            />
+            <path d="M5 17.6V10l2.9 2.1v6.7H6.2A1.2 1.2 0 015 17.6z" fill="#4285f4" />
+            <path d="M16.1 18.8v-6.7L19 10v7.6a1.2 1.2 0 01-1.2 1.2h-1.7z" fill="#34a853" />
+            <path d="M16.1 12.1L19 10V8.2a1.45 1.45 0 00-2.32-1.16l-.58.44v4.62z" fill="#fbbc04" />
+            <path d="M7.9 12.1V7.48L12 10.6l4.1-3.12v4.62L12 15.2l-4.1-3.1z" fill="#ea4335" />
+            <path d="M5 8.2V10l2.9 2.1V7.48l-.58-.44A1.45 1.45 0 005 8.2z" fill="#c5221f" />
+          </g>
         </svg>
       );
     case 'instagram':
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
           <defs>
-            <linearGradient id="ig-g" x1="0" y1="1" x2="1" y2="0">
+            <linearGradient id="ig-full-circle-g" x1="0" y1="1" x2="1" y2="0">
               <stop offset="0%" stopColor="#feda75" />
-              <stop offset="30%" stopColor="#fa7e1e" />
-              <stop offset="65%" stopColor="#d62976" />
+              <stop offset="28%" stopColor="#fa7e1e" />
+              <stop offset="64%" stopColor="#d62976" />
               <stop offset="100%" stopColor="#4f5bd5" />
             </linearGradient>
           </defs>
-          <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-g)" />
-          <rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="2.7" fill="none" stroke="#fff" strokeWidth="1.8" />
-          <circle cx="16.2" cy="7.8" r="1" fill="#fff" />
+          <circle cx="12" cy="12" r="12" fill="url(#ig-full-circle-g)" />
+          <rect
+            x="5.6"
+            y="5.6"
+            width="12.8"
+            height="12.8"
+            rx="3.8"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="1.85"
+          />
+          <circle cx="12" cy="12" r="3" fill="none" stroke="#ffffff" strokeWidth="1.85" />
+          <circle cx="16.3" cy="7.7" r="1.05" fill="#ffffff" />
         </svg>
       );
     case 'linkedin':
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-          <rect x="2" y="2" width="20" height="20" rx="5" fill="#0a66c2" />
-          <circle cx="7.6" cy="8.1" r="1.4" fill="#fff" />
-          <rect x="6.4" y="10.6" width="2.4" height="7" rx="0.4" fill="#fff" />
+          <circle cx="12" cy="12" r="12" fill="#0a66c2" />
+          <circle cx="7.4" cy="7.8" r="1.45" fill="#ffffff" />
+          <rect x="6.15" y="10.4" width="2.5" height="7.4" rx="0.45" fill="#ffffff" />
           <path
-            d="M11 10.6h2.3v1c.5-.7 1.4-1.2 2.5-1.2 2.1 0 3.2 1.3 3.2 3.5v3.7h-2.4v-3.3c0-1.1-.4-1.8-1.4-1.8-.9 0-1.8.6-1.8 1.9v3.2H11v-7z"
-            fill="#fff"
+            d="M10.8 10.4h2.4v1.05c.52-.75 1.46-1.28 2.62-1.28 2.2 0 3.38 1.38 3.38 3.68v3.95h-2.5v-3.52c0-1.15-.44-1.88-1.46-1.88-.96 0-1.94.64-1.94 2v3.4H10.8v-7.4z"
+            fill="#ffffff"
           />
         </svg>
       );
@@ -54,10 +105,10 @@ function BrandIcon({ id, className = 'footer-logo-svg' }) {
     default:
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-          <circle cx="12" cy="12" r="10" fill="#ffffff" />
+          <circle cx="12" cy="12" r="12" fill="#181b20" />
           <path
-            d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"
-            fill="#1f2328"
+            d="M12 3.1C7.08 3.1 3.1 7.08 3.1 12c0 3.93 2.55 7.26 6.08 8.44.45.08.61-.19.61-.43v-1.52c-2.47.54-2.99-1.19-2.99-1.19-.4-1.03-.99-1.3-.99-1.3-.81-.55.06-.54.06-.54.9.06 1.37.92 1.37.92.79 1.36 2.09.97 2.6.74.08-.58.31-.97.57-1.19-1.97-.22-4.05-.99-4.05-4.39 0-.97.35-1.76.92-2.38-.09-.22-.4-1.13.09-2.35 0 0 .75-.24 2.45.91.71-.2 1.47-.3 2.23-.3.76 0 1.52.1 2.23.3 1.7-1.15 2.45-.91 2.45-.91.49 1.22.18 2.13.09 2.35.57.62.92 1.41.92 2.38 0 3.41-2.08 4.16-4.06 4.38.32.28.61.82.61 1.65v2.45c0 .24.16.52.61.43 3.53-1.18 6.08-4.51 6.08-8.44 0-4.92-3.98-8.9-8.9-8.9z"
+            fill="#ffffff"
           />
         </svg>
       );
@@ -256,12 +307,13 @@ function CrownOnS() {
 
 let cachedBuddhaDataUrl = null;
 
-function BuddhaJiFooter({ reduced }) {
+function BuddhaJiFooter({ reduced, onOpen, onReadyUrl }) {
   const [buddhaUrl, setBuddhaUrl] = useState(cachedBuddhaDataUrl);
 
   useEffect(() => {
     if (cachedBuddhaDataUrl) {
       setBuddhaUrl(cachedBuddhaDataUrl);
+      onReadyUrl?.(cachedBuddhaDataUrl);
       return;
     }
 
@@ -426,14 +478,23 @@ function BuddhaJiFooter({ reduced }) {
           cachedBuddhaDataUrl = canvas.toDataURL('image/png');
         }
 
-        if (!cancelled) setBuddhaUrl(cachedBuddhaDataUrl);
+        if (!cancelled) {
+          setBuddhaUrl(cachedBuddhaDataUrl);
+          onReadyUrl?.(cachedBuddhaDataUrl);
+        }
       } catch {
-        if (!cancelled) setBuddhaUrl(BUDDHA_SRC);
+        if (!cancelled) {
+          setBuddhaUrl(BUDDHA_SRC);
+          onReadyUrl?.(BUDDHA_SRC);
+        }
       }
     };
 
     img.onerror = () => {
-      if (!cancelled) setBuddhaUrl(BUDDHA_SRC);
+      if (!cancelled) {
+        setBuddhaUrl(BUDDHA_SRC);
+        onReadyUrl?.(BUDDHA_SRC);
+      }
     };
 
     img.src = BUDDHA_SRC;
@@ -441,17 +502,22 @@ function BuddhaJiFooter({ reduced }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onReadyUrl]);
 
   if (!buddhaUrl) return null;
 
   return (
-    <motion.div
-      className="footer-buddha-spot"
+    <motion.button
+      type="button"
+      className="footer-buddha-spot footer-buddha-btn"
+      onClick={onOpen}
+      aria-label="Learn who Gautama Buddha is to me and what he taught me"
+      title="Tap to see what Gautama Buddha means to me"
       initial={reduced ? undefined : { opacity: 0, y: 14, scale: 0.94 }}
       whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
-      whileHover={reduced ? undefined : { y: -5, scale: 1.04 }}
+      whileHover={reduced ? undefined : { y: -6, scale: 1.05 }}
+      whileTap={reduced ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 260, damping: 20 }}
     >
       <img
@@ -460,7 +526,140 @@ function BuddhaJiFooter({ reduced }) {
         className="footer-buddha-art"
         draggable={false}
       />
-    </motion.div>
+    </motion.button>
+  );
+}
+
+function BuddhaTeachingsModal({ open, onClose, artUrl, reduced }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="buddha-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="buddha-modal-title"
+          initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="buddha-modal-card"
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 26, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="buddha-modal-close"
+              onClick={onClose}
+              aria-label="Close reflections popup"
+            >
+              <X size={18} strokeWidth={2.2} />
+            </button>
+
+            <div className="buddha-modal-head">
+              {artUrl && (
+                <div className="buddha-modal-thumb-wrap">
+                  <img
+                    src={artUrl}
+                    alt=""
+                    className="buddha-modal-thumb"
+                    draggable={false}
+                  />
+                </div>
+              )}
+
+              <div className="buddha-modal-head-copy">
+                <p className="buddha-modal-kicker">Who He Is to Me</p>
+                <h2 id="buddha-modal-title" className="buddha-modal-title">
+                  Gautama Buddha &amp; Buddhism
+                </h2>
+                <p className="buddha-modal-intro">
+                  More than a philosophy or history, Buddha is my quiet compass—a steady reminder
+                  to stay grounded, kind, and clear-headed while creating and moving through life.
+                </p>
+              </div>
+            </div>
+
+            <div className="buddha-modal-divider" aria-hidden="true" />
+
+            <div className="buddha-modal-body">
+              <h3 className="buddha-modal-subhead">What he taught me</h3>
+
+              <ul className="buddha-bullet-list">
+                {BUDDHA_TEACHINGS.map((item, idx) => (
+                  <motion.li
+                    key={item.title}
+                    className="buddha-bullet-item"
+                    initial={
+                      reduced
+                        ? { opacity: 1, y: 0, x: 0 }
+                        : { opacity: 0, x: -16, y: 12, scale: 0.97 }
+                    }
+                    animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                    transition={
+                      reduced
+                        ? { duration: 0.01 }
+                        : {
+                            type: 'spring',
+                            stiffness: 320,
+                            damping: 24,
+                            delay: 0.16 + idx * 0.15,
+                          }
+                    }
+                  >
+                    <motion.span
+                      className="buddha-bullet-marker"
+                      aria-hidden="true"
+                      initial={reduced ? { scale: 1 } : { scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={
+                        reduced
+                          ? { duration: 0.01 }
+                          : {
+                              type: 'spring',
+                              stiffness: 480,
+                              damping: 18,
+                              delay: 0.18 + idx * 0.15,
+                            }
+                      }
+                    />
+                    <div className="buddha-bullet-copy">
+                      <strong className="buddha-bullet-title">{item.title}</strong>
+                      <span className="buddha-bullet-text">{item.body}</span>
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 }
 
@@ -490,6 +689,8 @@ function SlideUpWordmarkLetter({ ch, idx, smoothProgress, reduced }) {
 export default function Footer({ currentPage, onNavigate }) {
   const shellRef = useRef(null);
   const reduced = useReducedMotion();
+  const [buddhaOpen, setBuddhaOpen] = useState(false);
+  const [buddhaArtUrl, setBuddhaArtUrl] = useState(cachedBuddhaDataUrl || BUDDHA_SRC);
 
   const { scrollYProgress } = useScroll({
     target: shellRef,
@@ -562,29 +763,50 @@ export default function Footer({ currentPage, onNavigate }) {
             <h3 className="footer-connect-heading">Let&apos;s connect</h3>
 
             <ul className="footer-logo-series" aria-label="Social links">
-              {SOCIAL_LINKS.map((item) => (
-                <motion.li
-                  key={item.id}
-                  whileHover={{ y: -4, scale: 1.12 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-                >
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footer-logo-btn"
-                    aria-label={item.label}
-                    title={item.label}
+              {SOCIAL_LINKS.map((item, idx) => (
+                <React.Fragment key={item.id}>
+                  <motion.li
+                    className="footer-logo-node"
+                    style={{ '--node-idx': idx }}
+                    whileHover={{ y: -4, scale: 1.12 }}
+                    whileTap={{ scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 18 }}
                   >
-                    <BrandIcon id={item.id} />
-                  </a>
-                </motion.li>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`footer-logo-btn footer-logo-btn--${item.id}`}
+                      aria-label={item.label}
+                      title={item.label}
+                    >
+                      <BrandIcon id={item.id} />
+                    </a>
+                  </motion.li>
+
+                  {idx < SOCIAL_LINKS.length - 1 && (
+                    <li className="footer-logo-connector" aria-hidden="true">
+                      {[0, 1, 2].map((dotIdx) => (
+                        <span
+                          key={dotIdx}
+                          className="footer-connect-dot"
+                          style={{
+                            '--dot-delay': `${(idx * 4 + dotIdx + 1) * 0.16}s`,
+                          }}
+                        />
+                      ))}
+                    </li>
+                  )}
+                </React.Fragment>
               ))}
             </ul>
           </div>
 
-          <BuddhaJiFooter reduced={reduced} />
+          <BuddhaJiFooter
+            reduced={reduced}
+            onOpen={() => setBuddhaOpen(true)}
+            onReadyUrl={setBuddhaArtUrl}
+          />
         </div>
 
         <div className="footer-wordmark" aria-label="SAHAJ">
@@ -599,6 +821,13 @@ export default function Footer({ currentPage, onNavigate }) {
           ))}
         </div>
       </motion.footer>
+
+      <BuddhaTeachingsModal
+        open={buddhaOpen}
+        onClose={() => setBuddhaOpen(false)}
+        artUrl={buddhaArtUrl}
+        reduced={reduced}
+      />
     </div>
   );
 }

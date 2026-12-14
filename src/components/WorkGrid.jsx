@@ -101,9 +101,21 @@ export function WorkModal({ item, onClose }) {
   );
 }
 
-export default function WorkGrid({ items, scrollRevealAll = false }) {
+export default function WorkGrid({ items = [], scrollRevealAll = false }) {
   const [selectedWork, setSelectedWork] = useState(null);
   const isThreeLayout = items.length === 3;
+
+  if (!items.length) {
+    return (
+      <div className="work-empty-state" role="status">
+        <p className="work-empty-eyebrow">In the workshop</p>
+        <h3 className="work-empty-title">Real projects coming soon</h3>
+        <p className="work-empty-copy">
+          Clearing out placeholders — only shipping original work I’m genuinely proud of.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>

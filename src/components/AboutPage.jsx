@@ -13,7 +13,6 @@ export default function AboutPage() {
     if (typeof window === 'undefined') return '';
     return window.localStorage.getItem('portfolio-visitor-name') || '';
   });
-  const [isFocused, setIsFocused] = useState(false);
 
   const handleNameChange = (e) => {
     const val = e.target.value;
@@ -35,30 +34,60 @@ export default function AboutPage() {
           >
             <h2 className="abt-greeting-row">
               <span>Hi</span>
-              <label className="abt-name-box">
-                <span className="abt-name-sizer" aria-hidden="true">
-                  {visitorName}
+              <label className={`abt-name-box ${trimmedName ? 'has-name' : ''}`}>
+                <span
+                  className={`abt-name-sizer ${trimmedName ? 'is-scribble' : ''}`}
+                  aria-hidden="true"
+                >
+                  {visitorName || '[ NAME ]'}
                 </span>
-                {!visitorName && !isFocused && (
-                  <span className="abt-blink-caret" aria-hidden="true" />
-                )}
                 <input
                   type="text"
                   size={1}
-                  className="abt-name-input"
+                  className={`abt-name-input ${trimmedName ? 'is-scribble' : ''}`}
                   value={visitorName}
+                  placeholder="[ NAME ]"
                   onChange={handleNameChange}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
                   maxLength={20}
                   aria-label="Write your name here"
                   autoComplete="given-name"
                 />
+                {trimmedName && (
+                  <svg
+                    className="abt-name-scribble-line"
+                    viewBox="0 0 180 18"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 4 12 Q 46 3 92 10 T 176 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 16 15 Q 72 9 162 13"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      opacity="0.7"
+                    />
+                  </svg>
+                )}
               </label>
               <span>!</span>
             </h2>
             <p className="abt-name-hint">
-              {trimmedName ? `Nice to meet you, ${trimmedName}` : 'Write your name here ↑'}
+              {trimmedName ? (
+                <>
+                  Nice to meet you,{' '}
+                  <span className="abt-name-hint-scribble">{trimmedName}</span>
+                </>
+              ) : (
+                'Write your name here ↑'
+              )}
             </p>
           </motion.div>
 

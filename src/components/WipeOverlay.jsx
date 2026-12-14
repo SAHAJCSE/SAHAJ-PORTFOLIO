@@ -10,6 +10,14 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
 
   useEffect(() => {
     if (!wipeState) return;
+    if (
+      wipeState.mode === 'pixel' ||
+      wipeState.mode === 'pixel-circle' ||
+      wipeState.mode === 'pixel-gate' ||
+      wipeState.mode === 'zigzag'
+    ) {
+      return;
+    }
 
     const ov = ovRef.current;
     const ovt = textRef.current;
@@ -26,6 +34,90 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
     ovt.textContent = label;
 
     let cancelled = false;
+
+    if (mode === 'slide-rtl') {
+      ov.style.clipPath = 'none';
+      ov.style.opacity = '1';
+
+      const slideIn = ov.animate(
+        [
+          { transform: 'translate3d(100%, 0, 0)' },
+          { transform: 'translate3d(0%, 0, 0)' },
+        ],
+        {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards',
+        }
+      );
+
+      const textIn = ovt.animate(
+        [
+          { opacity: 0, transform: 'translate3d(56px, 0, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        {
+          duration: 360,
+          delay: 90,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards',
+        }
+      );
+
+      slideIn.finished
+        .then(() => {
+          if (cancelled) return;
+          onMidpointRef.current?.();
+          return new Promise((res) => setTimeout(res, 150));
+        })
+        .then(() => {
+          if (cancelled) return;
+          ovt.animate(
+            [
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+              { opacity: 0, transform: 'translate3d(-56px, 0, 0)' },
+            ],
+            {
+              duration: 280,
+              easing: 'cubic-bezier(0.7, 0, 0.2, 1)',
+              fill: 'forwards',
+            }
+          );
+          return ov.animate(
+            [
+              { transform: 'translate3d(0%, 0, 0)' },
+              { transform: 'translate3d(-100%, 0, 0)' },
+            ],
+            {
+              duration: 440,
+              easing: 'cubic-bezier(0.7, 0, 0.2, 1)',
+              fill: 'forwards',
+            }
+          ).finished;
+        })
+        .then(() => {
+          if (cancelled) return;
+          ov.getAnimations().forEach((a) => a.cancel());
+          textIn.cancel();
+          ovt.getAnimations().forEach((a) => a.cancel());
+          ov.style.clipPath = '';
+          ov.style.transform = '';
+          ov.style.opacity = '';
+          onCompleteRef.current?.();
+        })
+        .catch(() => {
+          if (!cancelled) onCompleteRef.current?.();
+        });
+
+      return () => {
+        cancelled = true;
+        ov.getAnimations().forEach((a) => a.cancel());
+        ovt.getAnimations().forEach((a) => a.cancel());
+        ov.style.clipPath = '';
+        ov.style.transform = '';
+        ov.style.opacity = '';
+      };
+    }
 
     if (mode === 'zoom') {
       ov.style.clipPath = 'none';
@@ -106,7 +198,7 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
       };
     }
 
-    // Circular wipe (used for White Mode / Dark Mode toggle)
+    // Circular wipe (fallback)
     const r = (v) => `circle(${v}% at ${x}px ${y}px)`;
     ov.style.opacity = '1';
     ov.style.transform = 'none';
@@ -164,7 +256,15 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
     };
   }, [wipeState]);
 
-  if (!wipeState) return null;
+  if (
+    !wipeState ||
+    wipeState.mode === 'pixel' ||
+    wipeState.mode === 'pixel-circle' ||
+    wipeState.mode === 'pixel-gate' ||
+    wipeState.mode === 'zigzag'
+  ) {
+    return null;
+  }
 
   const variantClass =
     wipeState?.variant === 'light'
@@ -173,7 +273,12 @@ export default function WipeOverlay({ wipeState, onMidpoint, onComplete }) {
         ? 'dark-wipe'
         : '';
 
-  const modeClass = wipeState?.mode === 'zoom' ? 'zoom-mode' : '';
+  const modeClass =
+    wipeState?.mode === 'zoom'
+      ? 'zoom-mode'
+      : wipeState?.mode === 'slide-rtl'
+        ? 'slide-rtl-mode'
+        : '';
 
   return (
     <div id="ov" ref={ovRef} className={`${variantClass} ${modeClass}`} aria-hidden="true">

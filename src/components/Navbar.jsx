@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Sun, Moon, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
-import BubbleMenu from './BubbleMenu';
+import MobileEditorialSidebar from './MobileEditorialSidebar';
+import './BubbleMenu.css';
 
 const NAV_ITEMS = [
   { id: 'work', label: 'Work', doodle: 'circle', highlight: ASSETS.navHighlights.work },
@@ -19,6 +21,8 @@ export default function Navbar({
   onToggleAI,
   introDone = true,
 }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const handleNavClick = (e, page) => {
     e.preventDefault();
     const rect = e.currentTarget.getBoundingClientRect();
@@ -28,11 +32,11 @@ export default function Navbar({
   };
 
   const handleContactClick = (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
     setTimeout(() => {
       const target = document.getElementById('contact') || document.querySelector('footer');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 180);
+    }, 220);
   };
 
   const handleThemeClick = (e) => {
@@ -43,61 +47,12 @@ export default function Navbar({
   };
 
   const isDark = theme === 'dark';
-
-  const mobileBubbleItems = useMemo(
-    () => [
-      {
-        id: 'home',
-        label: 'home',
-        href: '#home',
-        ariaLabel: 'Home',
-        active: currentPage === 'home',
-        rotation: -8,
-        hoverStyles: { bgColor: '#3b82f6', textColor: '#ffffff' },
-      },
-      {
-        id: 'work',
-        label: 'work',
-        href: '#work',
-        ariaLabel: 'Work',
-        active: currentPage === 'work',
-        rotation: 8,
-        hoverStyles: { bgColor: '#10b981', textColor: '#ffffff' },
-      },
-      {
-        id: 'sidequests',
-        label: 'sidequests',
-        href: '#sidequests',
-        ariaLabel: 'Sidequests',
-        active: currentPage === 'sidequests',
-        rotation: -6,
-        hoverStyles: { bgColor: '#f59e0b', textColor: '#ffffff' },
-      },
-      {
-        id: 'about',
-        label: 'about',
-        href: '#about',
-        ariaLabel: 'About Me',
-        active: currentPage === 'about',
-        rotation: 8,
-        hoverStyles: { bgColor: '#ef4444', textColor: '#ffffff' },
-      },
-      {
-        id: 'contact',
-        label: 'contact',
-        href: '#contact',
-        ariaLabel: 'Contact',
-        isScroll: true,
-        rotation: -8,
-        hoverStyles: { bgColor: '#8b5cf6', textColor: '#ffffff' },
-      },
-    ],
-    [currentPage]
-  );
+  const menuBg = isDark ? '#1c1f24' : '#ffffff';
+  const menuContentColor = isDark ? '#f0f0f0' : '#111111';
 
   return (
     <>
-      {/* Desktop Navbar (3-zone layout with top-center Sahaj brand) */}
+      {/* Desktop Navbar (3-zone layout with top-center Sahaj brand — untouched on laptops/desktop) */}
       <nav className="top-nav">
         <div className="nav-left">
           <button
@@ -111,7 +66,7 @@ export default function Navbar({
           </button>
 
           <div className="links">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.map((item, idx) => (
               <DoodleWrapper
                 key={item.id}
                 as="a"
@@ -122,7 +77,23 @@ export default function Navbar({
               >
                 <span className="nav-link-inner">
                   <img className="nav-highlight" src={item.highlight} alt="" aria-hidden="true" />
-                  {item.label}
+                  <span className="nav-link-mask">
+                    <motion.span
+                      className="nav-roll-wrap"
+                      initial={{ y: '120%', opacity: 0 }}
+                      animate={introDone ? { y: '0%', opacity: 1 } : { y: '120%', opacity: 0 }}
+                      transition={{
+                        duration: 0.48,
+                        delay: 0.08 + idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <span className="nav-roll-line nav-roll-primary">{item.label}</span>
+                      <span className="nav-roll-line nav-roll-clone" aria-hidden="true">
+                        {item.label}
+                      </span>
+                    </motion.span>
+                  </span>
                 </span>
               </DoodleWrapper>
             ))}
@@ -172,11 +143,20 @@ export default function Navbar({
         </div>
       </nav>
 
-      {/* Phone BubbleMenu Navbar (React Bits + GSAP) */}
+      {/* Phone Top Navbar (same look as before) + Animated Editorial Orange Sidebar (Phones Only) */}
       <div className="mobile-bubble-nav">
-        <BubbleMenu
-          logo={
-            <>
+        <nav className="bubble-menu fixed" aria-label="Mobile navigation">
+          <button
+            type="button"
+            className="bubble logo-bubble"
+            aria-label="Home"
+            onClick={(e) => {
+              setSidebarOpen(false);
+              handleNavClick(e, 'home');
+            }}
+            style={{ background: menuBg, color: menuContentColor }}
+          >
+            <span className="logo-content">
               <img src={ASSETS.logoFace} alt="Sahaj" className="bubble-logo bubble-logo-round" />
               <span
                 className={`bubble-brand-name ${introDone ? 'is-landed' : 'is-pending'}`}
@@ -184,54 +164,60 @@ export default function Navbar({
               >
                 Sahaj
               </span>
-            </>
-          }
-          onLogoClick={(e) => handleNavClick(e, 'home')}
-          items={mobileBubbleItems}
-          onItemClick={(item, e) => {
-            if (item.isScroll) handleContactClick(e);
-            else handleNavClick(e, item.id);
-          }}
-          rightControls={
-            <>
-              <button
-                type="button"
-                className={`bubble bubble-action-btn ${aiOpen ? 'active' : ''}`}
-                onClick={onToggleAI}
-                aria-expanded={aiOpen}
-                aria-label="Open S-AI assistant"
-                title="Ask Sahaj (S-AI)"
-                style={{
-                  background: isDark ? '#1c1f24' : '#ffffff',
-                  color: isDark ? '#f0f0f0' : '#111111',
-                }}
-              >
-                <Sparkles size={16} color="#e87a2e" />
-              </button>
-              <button
-                type="button"
-                className="bubble bubble-action-btn"
-                onClick={handleThemeClick}
-                aria-label={isDark ? 'Switch to white mode' : 'Switch to dark mode'}
-                title={isDark ? 'White Mode' : 'Dark Mode'}
-                style={{
-                  background: isDark ? '#1c1f24' : '#ffffff',
-                  color: isDark ? '#f0f0f0' : '#111111',
-                }}
-              >
-                {isDark ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-            </>
-          }
-          menuAriaLabel="Toggle navigation"
-          menuBg={isDark ? '#1c1f24' : '#ffffff'}
-          menuContentColor={isDark ? '#f0f0f0' : '#111111'}
-          useFixedPosition={true}
-          animationEase="back.out(1.5)"
-          animationDuration={0.5}
-          staggerDelay={0.12}
+            </span>
+          </button>
+
+          <div className="bubble-right-cluster">
+            <button
+              type="button"
+              className={`bubble bubble-action-btn ${aiOpen ? 'active' : ''}`}
+              onClick={onToggleAI}
+              aria-expanded={aiOpen}
+              aria-label="Open S-AI assistant"
+              title="Ask Sahaj (S-AI)"
+              style={{ background: menuBg, color: menuContentColor }}
+            >
+              <Sparkles size={16} color="#e87a2e" />
+            </button>
+
+            <button
+              type="button"
+              className="bubble bubble-action-btn"
+              onClick={handleThemeClick}
+              aria-label={isDark ? 'Switch to white mode' : 'Switch to dark mode'}
+              title={isDark ? 'White Mode' : 'Dark Mode'}
+              style={{ background: menuBg, color: menuContentColor }}
+            >
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+
+            <button
+              type="button"
+              className={`bubble toggle-bubble menu-btn ${sidebarOpen ? 'open' : ''}`}
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Toggle navigation sidebar"
+              aria-expanded={sidebarOpen}
+              aria-pressed={sidebarOpen}
+              style={{ background: menuBg }}
+            >
+              <span className="menu-line" style={{ background: menuContentColor }} />
+              <span className="menu-line short" style={{ background: menuContentColor }} />
+            </button>
+          </div>
+        </nav>
+
+        <MobileEditorialSidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          currentPage={currentPage}
+          onNavigate={onNavigate}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onToggleAI={onToggleAI}
+          onContact={handleContactClick}
         />
       </div>
     </>
   );
 }
+
