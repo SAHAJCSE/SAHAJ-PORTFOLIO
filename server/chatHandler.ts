@@ -1,4 +1,9 @@
-import { generateSAiReply, type ChatHistoryTurn } from './sAiEngine.ts';
+import {
+  generateSAiReply,
+  streamSAiReply,
+  getErrorStatus,
+  type ChatHistoryTurn,
+} from './sAiEngine.ts';
 
 interface RateRecord {
   shortWindow: number[];
@@ -55,18 +60,23 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec?: number 
   return { allowed: true };
 }
 
-export async function processSAiChatRequest(
+export function validateSAiRequest(
   rawBody: unknown,
   clientIp: string
-): Promise<ChatRequestOutcome> {
+):
+  | { ok: true; message: string; history: ChatHistoryTurn[] }
+  | { ok: false; outcome: ChatRequestOutcome } {
   const rate = checkRateLimit(clientIp || 'unknown');
   if (!rate.allowed) {
     return {
-      status: 429,
-      headers: { 'Retry-After': String(rate.retryAfterSec ?? 60) },
-      body: {
-        error: 'Too many questions in a short time. Please wait a moment and try again.',
-        retryAfterSec: rate.retryAfterSec,
+      ok: false,
+      outcome: {
+        status: 429,
+        headers: { 'Retry-After': String(rate.retryAfterSec ?? 60) },
+        body: {
+          error: 'Too many questions in a short time. Please wait a moment and try again.',
+          retryAfterSec: rate.retryAfterSec,
+        },
       },
     };
   }
@@ -74,22 +84,31 @@ export async function processSAiChatRequest(
   const body = rawBody as { message?: unknown; history?: unknown } | null;
   if (!body || typeof body !== 'object' || typeof body.message !== 'string') {
     return {
-      status: 400,
-      body: { error: 'Please provide a valid question string.' },
+      ok: false,
+      outcome: {
+        status: 400,
+        body: { error: 'Please provide a valid question string.' },
+      },
     };
   }
 
   const trimmed = body.message.trim();
   if (!trimmed) {
     return {
-      status: 400,
-      body: { error: 'Your question cannot be empty.' },
+      ok: false,
+      outcome: {
+        status: 400,
+        body: { error: 'Your question cannot be empty.' },
+      },
     };
   }
   if (trimmed.length > 800) {
     return {
-      status: 400,
-      body: { error: 'Please keep your question under 800 characters.' },
+      ok: false,
+      outcome: {
+        status: 400,
+        body: { error: 'Please keep your question under 800 characters.' },
+      },
     };
   }
 
@@ -111,8 +130,61 @@ export async function processSAiChatRequest(
     }
   }
 
+  return { ok: true, message: trimmed, history };
+}
+
+export function mapSAiErrorOutcome(err: unknown): ChatRequestOutcome {
+  const errMessage = err instanceof Error ? err.message : 'Unknown error';
+  const statusCode = getErrorStatus(err) || 500;
+
+  if (errMessage === 'MISSING_GEMINI_API_KEY') {
+    return {
+      status: 503,
+      body: {
+        error:
+          'S-AI needs a Gemini API key to respond. Please add GEMINI_API_KEY in Settings > Secrets (or your hosting environment variables).',
+      },
+    };
+  }
+
+  console.error('[S-AI Upstream Error]', statusCode, errMessage);
+
+  if (statusCode === 429) {
+    return {
+      status: 429,
+      body: {
+        error: 'S-AI is receiving high traffic right now. Please try again shortly.',
+      },
+    };
+  }
+
+  if (statusCode === 401 || statusCode === 403 || statusCode === 400) {
+    return {
+      status: 502,
+      body: {
+        error:
+          'S-AI could not authenticate with the AI service. Please verify GEMINI_API_KEY in Settings > Secrets or deployment environment variables.',
+      },
+    };
+  }
+
+  return {
+    status: 502,
+    body: {
+      error: 'S-AI ran into a temporary issue answering that. Please try again in a moment.',
+    },
+  };
+}
+
+export async function processSAiChatRequest(
+  rawBody: unknown,
+  clientIp: string
+): Promise<ChatRequestOutcome> {
+  const validated = validateSAiRequest(rawBody, clientIp);
+  if (!validated.ok) return validated.outcome;
+
   try {
-    const result = await generateSAiReply(trimmed, history);
+    const result = await generateSAiReply(validated.message, validated.history);
     return {
       status: 200,
       body: {
@@ -121,48 +193,8 @@ export async function processSAiChatRequest(
       },
     };
   } catch (err) {
-    const errMessage = err instanceof Error ? err.message : 'Unknown error';
-    const statusCode =
-      typeof err === 'object' && err !== null && 'status' in err
-        ? Number((err as { status?: number }).status)
-        : 500;
-
-    if (errMessage === 'MISSING_GEMINI_API_KEY') {
-      return {
-        status: 503,
-        body: {
-          error:
-            'S-AI needs a Gemini API key to respond. Please add GEMINI_API_KEY in Settings > Secrets (or your hosting environment variables).',
-        },
-      };
-    }
-
-    console.error('[S-AI Upstream Error]', statusCode, errMessage);
-
-    if (statusCode === 429) {
-      return {
-        status: 429,
-        body: {
-          error: 'S-AI is receiving high traffic right now. Please try again shortly.',
-        },
-      };
-    }
-
-    if (statusCode === 401 || statusCode === 403 || statusCode === 400) {
-      return {
-        status: 502,
-        body: {
-          error:
-            'S-AI could not authenticate with the AI service. Please verify GEMINI_API_KEY in Settings > Secrets or deployment environment variables.',
-        },
-      };
-    }
-
-    return {
-      status: 502,
-      body: {
-        error: 'S-AI ran into a temporary issue answering that. Please try again in a moment.',
-      },
-    };
+    return mapSAiErrorOutcome(err);
   }
 }
+
+export { streamSAiReply };

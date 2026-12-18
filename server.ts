@@ -2,7 +2,12 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { processSAiChatRequest } from './server/chatHandler.ts';
+import {
+  processSAiChatRequest,
+  validateSAiRequest,
+  mapSAiErrorOutcome,
+  streamSAiReply,
+} from './server/chatHandler.ts';
 import { fetchGitHubActivity } from './server/githubActivity.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -44,6 +49,50 @@ async function createApp() {
   });
 
   app.post('/api/s-ai/chat', async (req, res) => {
+    const wantsStream =
+      Boolean(req.body && typeof req.body === 'object' && (req.body as { stream?: unknown }).stream) ||
+      String(req.headers.accept || '').includes('text/event-stream');
+
+    if (wantsStream) {
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      const validated = validateSAiRequest(req.body, clientIp);
+
+      if (!validated.ok) {
+        if (validated.outcome.headers) {
+          for (const [k, v] of Object.entries(validated.outcome.headers)) {
+            res.setHeader(k, v);
+          }
+        }
+        return res.status(validated.outcome.status).json(validated.outcome.body);
+      }
+
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      res.flushHeaders?.();
+
+      const writeEvent = (event: string, data: unknown) => {
+        if (res.writableEnded) return;
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      };
+
+      try {
+        const result = await streamSAiReply(validated.message, validated.history, (chunk) => {
+          writeEvent('chunk', { text: chunk });
+        });
+        writeEvent('done', {
+          reply: result.reply,
+          action: result.action ?? null,
+        });
+        return res.end();
+      } catch (err) {
+        const mapped = mapSAiErrorOutcome(err);
+        writeEvent('error', mapped.body);
+        return res.end();
+      }
+    }
+
     res.setHeader('Cache-Control', 'no-store');
     try {
       const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
@@ -59,6 +108,46 @@ async function createApp() {
       return res.status(502).json({
         error: 'S-AI ran into a temporary issue answering that. Please try again in a moment.',
       });
+    }
+  });
+
+  app.post('/api/s-ai/stream', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const validated = validateSAiRequest(req.body, clientIp);
+
+    if (!validated.ok) {
+      if (validated.outcome.headers) {
+        for (const [k, v] of Object.entries(validated.outcome.headers)) {
+          res.setHeader(k, v);
+        }
+      }
+      return res.status(validated.outcome.status).json(validated.outcome.body);
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const writeEvent = (event: string, data: unknown) => {
+      if (res.writableEnded) return;
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+
+    try {
+      const result = await streamSAiReply(validated.message, validated.history, (chunk) => {
+        writeEvent('chunk', { text: chunk });
+      });
+      writeEvent('done', {
+        reply: result.reply,
+        action: result.action ?? null,
+      });
+      return res.end();
+    } catch (err) {
+      const mapped = mapSAiErrorOutcome(err);
+      writeEvent('error', mapped.body);
+      return res.end();
     }
   });
 

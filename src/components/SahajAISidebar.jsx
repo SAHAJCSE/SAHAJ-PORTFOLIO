@@ -1,7 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUp, RotateCcw } from 'lucide-react';
-import { matchPredefinedSAiAnswer } from '../data/sAiPredefined';
+import {
+  matchPredefinedSAiAnswer,
+  matchFastPredefinedSAiAnswer,
+} from '../data/sAiPredefined';
 
 const MAX_QUESTIONS = 20;
 
@@ -144,7 +147,7 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
 
     const history = messages
       .filter((m) => !m.isError && (m.role === 'user' || m.role === 'ai'))
-      .slice(-10)
+      .slice(-8)
       .map((m) => ({
         role: m.role === 'ai' ? 'assistant' : 'user',
         content: m.text,
@@ -160,11 +163,45 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
     }
     const controller = new AbortController();
     abortRef.current = controller;
+
+    const sanitizeAction = (rawAction) => {
+      if (!rawAction || typeof rawAction !== 'object' || typeof rawAction.label !== 'string') {
+        return null;
+      }
+      const action = {
+        label: rawAction.label,
+        page: ALLOWED_PAGES.has(rawAction.page) ? rawAction.page : undefined,
+        href: isSafeExternalHref(rawAction.href) ? rawAction.href : undefined,
+      };
+      return action.page || action.href ? action : null;
+    };
+
+    // Instant verified fast-path for suggested chips, greetings, guardrails, and clear direct FAQs
+    const fastMatch = matchFastPredefinedSAiAnswer(trimmed, history.length);
+    if (fastMatch) {
+      await new Promise((resolve) => window.setTimeout(resolve, 160));
+      if (controller.signal.aborted) return;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now() + 1,
+          role: 'ai',
+          text: fastMatch.reply,
+          action: sanitizeAction(fastMatch.action),
+        },
+      ]);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setTyping(false);
+      return;
+    }
+
     let timedOut = false;
     const timeoutId = window.setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, 20000);
+    }, 28000);
 
     const appendPredefinedOrError = (fallbackErrorText) => {
       const predefined = matchPredefinedSAiAnswer(trimmed);
@@ -175,7 +212,7 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
             id: Date.now() + 1,
             role: 'ai',
             text: predefined.reply,
-            action: predefined.action ?? null,
+            action: sanitizeAction(predefined.action),
           },
         ]);
         return;
@@ -192,13 +229,105 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
       ]);
     };
 
+    const aiMsgId = Date.now() + 1;
+    let streamMessageCreated = false;
+    let streamedText = '';
+
+    const upsertStreamingMessage = (nextText, nextAction = null) => {
+      if (!streamMessageCreated) {
+        streamMessageCreated = true;
+        setTyping(false);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: aiMsgId,
+            role: 'ai',
+            text: nextText,
+            action: nextAction,
+          },
+        ]);
+      } else {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === aiMsgId ? { ...m, text: nextText, action: nextAction ?? m.action } : m
+          )
+        );
+      }
+    };
+
     try {
+      // Single unified endpoint works on both Express and Vercel (streams SSE when supported, JSON otherwise)
       const response = await fetch('/api/s-ai/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: trimmed, history }),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream, application/json',
+        },
+        body: JSON.stringify({ message: trimmed, history, stream: true }),
         signal: controller.signal,
       });
+
+      const contentType = response.headers.get('content-type') || '';
+
+      if (response.ok && contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let streamError = null;
+        let donePayload = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const blocks = buffer.split('\n\n');
+          buffer = blocks.pop() || '';
+
+          for (const block of blocks) {
+            let eventName = 'message';
+            const dataLines = [];
+            for (const line of block.split('\n')) {
+              if (line.startsWith('event:')) {
+                eventName = line.slice(6).trim();
+              } else if (line.startsWith('data:')) {
+                dataLines.push(line.slice(5).trim());
+              }
+            }
+            if (dataLines.length === 0) continue;
+
+            let payload = null;
+            try {
+              payload = JSON.parse(dataLines.join('\n'));
+            } catch {
+              continue;
+            }
+
+            if (eventName === 'chunk' && typeof payload?.text === 'string' && payload.text) {
+              streamedText += payload.text;
+              upsertStreamingMessage(streamedText);
+            } else if (eventName === 'done') {
+              donePayload = payload;
+            } else if (eventName === 'error') {
+              streamError = payload?.error || 'S-AI ran into a temporary issue answering that.';
+            }
+          }
+        }
+
+        if (streamError && !streamMessageCreated) {
+          appendPredefinedOrError(streamError);
+          return;
+        }
+
+        if (donePayload && typeof donePayload.reply === 'string') {
+          upsertStreamingMessage(donePayload.reply, sanitizeAction(donePayload.action));
+          return;
+        }
+
+        if (streamMessageCreated) {
+          return;
+        }
+      }
 
       const data = await response.json().catch(() => ({}));
 
@@ -211,29 +340,14 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
         return;
       }
 
-      const safeAction =
-        data.action && typeof data.action === 'object' && typeof data.action.label === 'string'
-          ? {
-              label: data.action.label,
-              page: ALLOWED_PAGES.has(data.action.page) ? data.action.page : undefined,
-              href: isSafeExternalHref(data.action.href) ? data.action.href : undefined,
-            }
-          : null;
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: 'ai',
-          text: data.reply,
-          action: safeAction && (safeAction.page || safeAction.href) ? safeAction : null,
-        },
-      ]);
+      upsertStreamingMessage(data.reply, sanitizeAction(data.action));
     } catch (err) {
       if (err && err.name === 'AbortError' && !timedOut) return;
-      appendPredefinedOrError(
-        'Live AI took too long or could not be reached right now. Try asking about my background, projects, tech stack, education, opportunities, or contact info!'
-      );
+      if (!streamMessageCreated) {
+        appendPredefinedOrError(
+          'Live AI took too long or could not be reached right now. Try asking about my background, projects, tech stack, education, opportunities, or contact info!'
+        );
+      }
     } finally {
       window.clearTimeout(timeoutId);
       if (abortRef.current === controller) {

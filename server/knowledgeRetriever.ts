@@ -348,6 +348,49 @@ function matchesKeyword(haystack: string, kw: string): boolean {
   return haystack.includes(kw);
 }
 
+function compactPersonal(personalObj: Record<string, unknown>) {
+  return {
+    name: personalObj.name,
+    assistantName: personalObj.assistantName,
+    portfolioUrl: personalObj.portfolioUrl,
+    githubUrl: personalObj.githubUrl,
+    summary: personalObj.summary,
+  };
+}
+
+function compactProjects(
+  projectsStore: Record<string, unknown>,
+  combinedLower: string
+) {
+  const allProjects = Array.isArray(projectsStore.projects)
+    ? (projectsStore.projects as Array<Record<string, unknown>>)
+    : [];
+
+  const specificMatches = allProjects.filter((p) => {
+    const name = String(p.name || '').toLowerCase();
+    if (name.includes('codekaro') && /\bcode\s*karo|codekaro|oops\b/.test(combinedLower)) return true;
+    if (name.includes('fintrack') && /\bfin\s*track|fintrack\b/.test(combinedLower)) return true;
+    if (name.includes('sonu') && /\bsonu|diesel|bhatti|bathi\b/.test(combinedLower)) return true;
+    if (name.includes('portfolio') && /\bportfolio|s-?ai\b/.test(combinedLower)) return true;
+    if (name.includes('sidequest') && /\bsidequest|frog|bloom|mandala|tiny\s*game\b/.test(combinedLower)) return true;
+    return false;
+  });
+
+  const chosen = specificMatches.length > 0 ? specificMatches : allProjects;
+  return {
+    projects: chosen.map((p) => ({
+      name: p.name,
+      status: p.status,
+      description: p.description,
+      technologies: p.technologies,
+      features: specificMatches.length > 0 ? p.features : undefined,
+      sahajContribution: p.sahajContribution,
+      liveDemoUrl: p.liveDemoUrl,
+      githubUrl: p.githubUrl,
+    })),
+  };
+}
+
 export function retrieveRelevantKnowledge(
   currentMessage: string,
   recentHistory: Array<{ role: 'user' | 'assistant'; content: string }>
@@ -383,22 +426,21 @@ export function retrieveRelevantKnowledge(
   const selected = new Set<KnowledgeTopic>(['personal']);
 
   if (scores.length === 0) {
-    // Broad intro or ambiguous follow-up: include core overview modules so nothing is hallucinated
     selected.add('education');
     selected.add('skills');
     selected.add('projects');
-    selected.add('career-goals');
     selected.add('contact');
   } else {
-    for (const entry of scores.slice(0, 5)) {
+    for (const entry of scores.slice(0, 3)) {
       selected.add(entry.topic);
     }
-    // Always pair career-goals with contact for recruiter/collab questions
     if (selected.has('career-goals') || selected.has('experience')) {
       selected.add('contact');
     }
-    // Always pair projects with skills for tech/project comparisons
-    if (selected.has('projects')) {
+    if (
+      selected.has('projects') &&
+      /\b(tech|stack|language|framework|tool|built|build|used|how)\b/i.test(currentLower)
+    ) {
       selected.add('skills');
     }
   }
@@ -406,13 +448,19 @@ export function retrieveRelevantKnowledge(
   const topics = Array.from(selected);
   const payload: Record<string, unknown> = {};
   for (const topic of topics) {
-    payload[topic] = store[topic];
+    if (topic === 'personal' && scores.length > 0 && store.personal && typeof store.personal === 'object') {
+      payload[topic] = compactPersonal(store.personal as Record<string, unknown>);
+    } else if (topic === 'projects' && store.projects && typeof store.projects === 'object') {
+      payload[topic] = compactProjects(store.projects as Record<string, unknown>, combined);
+    } else {
+      payload[topic] = store[topic];
+    }
   }
 
   const matchedTopicNames = scores.map((s) => s.topic);
   return {
     topics,
-    contextJson: JSON.stringify(payload, null, 2),
+    contextJson: JSON.stringify(payload),
     suggestedAction: chooseSuggestedAction(currentMessage, matchedTopicNames),
   };
 }

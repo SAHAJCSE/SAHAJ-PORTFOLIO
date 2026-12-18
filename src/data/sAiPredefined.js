@@ -189,3 +189,43 @@ export function matchPredefinedSAiAnswer(rawQuestion) {
 
   return null;
 }
+
+const SHORT_GREETING_RE =
+  /^(hi|hello|hey|hii+|heyy+|yo|hola|namaste|good\s*(morning|afternoon|evening))[!.? ]*$/i;
+
+const NUANCE_OR_DEEP_QUERY_RE =
+  /\b(compare|comparison|vs\.?|versus|difference|why|how\s+(did|do|does|can|to)|explain|detail|deep|architecture|challenge|problem|teammates?|rajeev|shubham|duwarka|database|db|postgresql|drizzle|backend|frontend|feature|price|story|joke|recommend|help|write|code)\b/i;
+
+export function matchFastPredefinedSAiAnswer(rawQuestion, historyLength = 0) {
+  const trimmed = String(rawQuestion || '').trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.toLowerCase();
+
+  for (const rule of PREDEFINED_GUARDRAILS) {
+    if (rule.test(normalized)) {
+      return { reply: rule.reply, action: rule.action ?? null };
+    }
+  }
+
+  if (EXACT_PREDEFINED[normalized]) {
+    return EXACT_PREDEFINED[normalized];
+  }
+
+  if (SHORT_GREETING_RE.test(normalized)) {
+    return EXACT_PREDEFINED['tell me about yourself'];
+  }
+
+  if (
+    historyLength === 0 &&
+    normalized.length <= 65 &&
+    !NUANCE_OR_DEEP_QUERY_RE.test(normalized)
+  ) {
+    for (const entry of TOPIC_PREDEFINED) {
+      if (entry.test(normalized)) {
+        return { reply: entry.reply, action: entry.action ?? null };
+      }
+    }
+  }
+
+  return null;
+}
