@@ -1,0 +1,93 @@
+.ripple-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: #bef264;
+  color: #052e16;
+  font-family: var(--display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: none;
+  transition: color 300ms ease;
+}
+
+.ripple-btn:hover {
+  color: #ffffff;
+}
+
+.ripple-btn:active {
+  transform: scale(0.98);
+}
+
+.ripple-btn:focus-visible {
+  outline: 2px solid var(--a500, #0a78f5);
+  outline-offset: 3px;
+}
+
+.ripple-btn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background-color: #000000;
+  z-index: 1;
+  opacity: 0;
+  transition: transform 50ms linear;
+}
+
+.ripple-enter {
+  animation: ripple-enter 250ms ease-out forwards;
+}
+
+.ripple-leave {
+  animation: ripple-leave 250ms ease-out forwards;
+}
+
+@keyframes ripple-enter {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ripple-leave {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple-enter,
+  .ripple-leave {
+    animation-duration: 0.01ms !important;
+  }
+}

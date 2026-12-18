@@ -160,6 +160,11 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
     }
     const controller = new AbortController();
     abortRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 20000);
 
     const appendPredefinedOrError = (fallbackErrorText) => {
       const predefined = matchPredefinedSAiAnswer(trimmed);
@@ -225,11 +230,12 @@ export default function SahajAISidebar({ open, onClose, onNavigate }) {
         },
       ]);
     } catch (err) {
-      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'AbortError' && !timedOut) return;
       appendPredefinedOrError(
-        'Live AI could not be reached right now. Try asking about my background, projects, tech stack, education, opportunities, or contact info!'
+        'Live AI took too long or could not be reached right now. Try asking about my background, projects, tech stack, education, opportunities, or contact info!'
       );
     } finally {
+      window.clearTimeout(timeoutId);
       if (abortRef.current === controller) {
         abortRef.current = null;
       }

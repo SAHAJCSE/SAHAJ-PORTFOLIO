@@ -9,6 +9,8 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { X } from 'lucide-react';
+import FlowerMenu from './ui/FlowerMenu';
+import RippleButton from './ui/RippleButton';
 
 const GMAIL_HREF =
   'https://mail.google.com/mail/?view=cm&fs=1&to=sahajsingh81844@gmail.com&su=Hi%20Sahaj';
@@ -115,26 +117,46 @@ function BrandIcon({ id, className = 'footer-logo-svg' }) {
   }
 }
 
-const SOCIAL_LINKS = [
+function LinkedInPetalIcon(props) {
+  return <BrandIcon id="linkedin" className="flower-brand-svg" {...props} />;
+}
+
+function InstagramPetalIcon(props) {
+  return <BrandIcon id="instagram" className="flower-brand-svg" {...props} />;
+}
+
+function GitHubPetalIcon(props) {
+  return <BrandIcon id="github" className="flower-brand-svg" {...props} />;
+}
+
+function GmailPetalIcon(props) {
+  return <BrandIcon id="email" className="flower-brand-svg" {...props} />;
+}
+
+const FLOWER_MENU_ITEMS = [
   {
-    id: 'email',
-    label: 'Gmail',
-    href: GMAIL_HREF,
-  },
-  {
-    id: 'github',
-    label: 'GitHub',
-    href: 'https://github.com/SAHAJCSE',
-  },
-  {
-    id: 'linkedin',
+    key: 'linkedin',
     label: 'LinkedIn',
     href: 'https://www.linkedin.com/in/sahaj-%E2%98%86-91a1b8419/',
+    icon: LinkedInPetalIcon,
   },
   {
-    id: 'instagram',
+    key: 'instagram',
     label: 'Instagram',
     href: 'https://www.instagram.com/sahaj_pvt.67/',
+    icon: InstagramPetalIcon,
+  },
+  {
+    key: 'github',
+    label: 'GitHub',
+    href: 'https://github.com/SAHAJCSE',
+    icon: GitHubPetalIcon,
+  },
+  {
+    key: 'gmail',
+    label: 'Gmail',
+    href: GMAIL_HREF,
+    icon: GmailPetalIcon,
   },
 ];
 
@@ -701,6 +723,58 @@ export default function Footer({ currentPage, onNavigate, onPlayTicTacToe }) {
   const reduced = useReducedMotion();
   const [buddhaOpen, setBuddhaOpen] = useState(false);
   const [buddhaArtUrl, setBuddhaArtUrl] = useState(cachedBuddhaDataUrl || BUDDHA_SRC);
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [connectOpenedByClick, setConnectOpenedByClick] = useState(false);
+  const hoverCloseTimerRef = useRef(null);
+  const openedByHoverAtRef = useRef(0);
+
+  const clearHoverCloseTimer = () => {
+    if (hoverCloseTimerRef.current) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  };
+
+  const scheduleHoverClose = () => {
+    clearHoverCloseTimer();
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      setConnectOpen(false);
+      setConnectOpenedByClick(false);
+      hoverCloseTimerRef.current = null;
+    }, 4000);
+  };
+
+  useEffect(() => () => clearHoverCloseTimer(), []);
+
+  const handleConnectMouseEnter = () => {
+    if (!connectOpen) {
+      openedByHoverAtRef.current = Date.now();
+      setConnectOpenedByClick(false);
+    }
+    setConnectOpen(true);
+    scheduleHoverClose();
+  };
+
+  const handleConnectMouseLeave = () => {
+    if (connectOpen) {
+      scheduleHoverClose();
+    }
+  };
+
+  const handleConnectManualToggle = () => {
+    if (connectOpen && Date.now() - openedByHoverAtRef.current < 450) {
+      openedByHoverAtRef.current = 0;
+      setConnectOpenedByClick(true);
+      scheduleHoverClose();
+      return;
+    }
+    clearHoverCloseTimer();
+    setConnectOpen((prev) => {
+      const next = !prev;
+      setConnectOpenedByClick(next);
+      return next;
+    });
+  };
 
   const { scrollYProgress } = useScroll({
     target: shellRef,
@@ -772,94 +846,61 @@ export default function Footer({ currentPage, onNavigate, onPlayTicTacToe }) {
           <div className="footer-connect-left">
             <div className="footer-game-challenge">
               <span className="footer-challenge-blink">Challenge Sahaj</span>
-              <motion.button
-                type="button"
-                className="sp-rect-play-btn footer-ttt-btn"
+              <RippleButton
+                className="footer-ttt-ripple-btn"
                 onClick={onPlayTicTacToe}
-                whileHover={{ y: -3, scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 20 }}
                 aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
               >
                 <span>Play Tic-Tac-Toe</span>
                 <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
-              </motion.button>
+              </RippleButton>
             </div>
 
-            <h3 className="footer-connect-heading">Let&apos;s connect</h3>
-
-            <ul className="footer-logo-series footer-logo-square" aria-label="Social links">
-              {[
-                { item: SOCIAL_LINKS[0], pos: 'tl', delay: 0 },
-                { item: SOCIAL_LINKS[1], pos: 'tr', delay: 4 * 0.17 },
-                { item: SOCIAL_LINKS[2], pos: 'bl', delay: 12 * 0.17 },
-                { item: SOCIAL_LINKS[3], pos: 'br', delay: 8 * 0.17 },
-              ].map(({ item, pos, delay }) => (
-                <motion.li
-                  key={item.id}
-                  className={`footer-logo-node footer-sq-node--${pos}`}
-                  style={{ '--node-delay': `${delay.toFixed(2)}s` }}
-                  whileHover={{ y: -4, scale: 1.12 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+            <div className="footer-flower-connect">
+              <div
+                className={`footer-flower-pill ${connectOpen ? 'is-open' : ''}`.trim()}
+                onMouseEnter={handleConnectMouseEnter}
+                onMouseLeave={handleConnectMouseLeave}
+              >
+                <button
+                  type="button"
+                  data-flower-toggle="true"
+                  className="footer-connect-heading footer-connect-label-btn"
+                  onClick={handleConnectManualToggle}
+                  aria-expanded={connectOpen}
+                  aria-label="Toggle Let's connect social links menu"
                 >
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`footer-logo-btn footer-logo-btn--${item.id}`}
-                    aria-label={item.label}
-                    title={item.label}
-                  >
-                    <BrandIcon id={item.id} />
-                  </a>
-                </motion.li>
-              ))}
+                  Let&apos;s connect
+                </button>
 
-              {/* Top horizontal connecting dots: Gmail -> GitHub */}
-              <li className="footer-logo-connector footer-sq-edge--top" aria-hidden="true">
-                {[1, 2, 3].map((step) => (
-                  <span
-                    key={step}
-                    className="footer-connect-dot"
-                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
-                  />
-                ))}
-              </li>
-
-              {/* Right vertical connecting dots: GitHub -> Instagram */}
-              <li className="footer-logo-connector footer-logo-connector--vert footer-sq-edge--right" aria-hidden="true">
-                {[5, 6, 7].map((step) => (
-                  <span
-                    key={step}
-                    className="footer-connect-dot"
-                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
-                  />
-                ))}
-              </li>
-
-              {/* Bottom horizontal connecting dots: Instagram -> LinkedIn */}
-              <li className="footer-logo-connector footer-sq-edge--bottom" aria-hidden="true">
-                {[11, 10, 9].map((step) => (
-                  <span
-                    key={step}
-                    className="footer-connect-dot"
-                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
-                  />
-                ))}
-              </li>
-
-              {/* Left vertical connecting dots: LinkedIn -> Gmail */}
-              <li className="footer-logo-connector footer-logo-connector--vert footer-sq-edge--left" aria-hidden="true">
-                {[15, 14, 13].map((step) => (
-                  <span
-                    key={step}
-                    className="footer-connect-dot"
-                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
-                  />
-                ))}
-              </li>
-            </ul>
+                <FlowerMenu
+                  menuItems={FLOWER_MENU_ITEMS}
+                  open={connectOpen}
+                  onOpenChange={(next) => {
+                    if (!next) {
+                      clearHoverCloseTimer();
+                      setConnectOpenedByClick(false);
+                    }
+                    setConnectOpen(next);
+                  }}
+                  onTogglerClick={handleConnectManualToggle}
+                  onPetalAreaEnter={clearHoverCloseTimer}
+                  onPetalAreaLeave={handleConnectMouseLeave}
+                  autoFocusOnOpen={connectOpenedByClick}
+                  compactLayout
+                  petalAngles={[70, 138, 222, 290]}
+                  togglerSize={44}
+                  itemSize={40}
+                  petalGap={18}
+                  animationDuration={220}
+                  fullBleedIcons
+                  backgroundColor="var(--ink)"
+                  iconColor="var(--bg)"
+                  triggerLabel="Let's connect — open social links"
+                  menuLabel="Let's connect social links"
+                />
+              </div>
+            </div>
           </div>
 
           <BuddhaJiFooter

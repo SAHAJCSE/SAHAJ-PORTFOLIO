@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 
 type KnowledgeTopic =
   | 'personal'
@@ -405,8 +405,9 @@ const TOPIC_KEYWORDS: Record<Exclude<KnowledgeTopic, 'personal'>, string[]> = {
   ],
 };
 
-const PRIMARY_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
-const EXTERNAL_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const PRIMARY_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
+const FALLBACK_MODELS = ['gemini-4-hydrogen'];
+const UPSTREAM_TIMEOUT_MS = 9000;
 
 const INAPPROPRIATE_REPLY =
   "Excuse me, are you aware that I'm S-AI, Sahaj's professional portfolio assistant? I'm here to discuss his development journey, projects and professional interests.";
@@ -632,6 +633,7 @@ function getAiClient(): GoogleGenAI {
     aiClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
+        timeout: UPSTREAM_TIMEOUT_MS,
         headers: {
           'User-Agent': 'aistudio-build',
         },
@@ -641,6 +643,11 @@ function getAiClient(): GoogleGenAI {
   }
   return aiClient;
 }
+
+type InteractionStep = {
+  type: 'user_input' | 'model_output';
+  content: Array<{ type: 'text'; text: string }>;
+};
 
 function getErrorStatus(err: unknown): number {
   if (typeof err === 'object' && err !== null) {
@@ -654,91 +661,98 @@ function getErrorStatus(err: unknown): number {
     }
   }
   const msg = err instanceof Error ? err.message : String(err ?? '');
-  if (/\b404\b|NOT_FOUND|is not found|not supported for generateContent/i.test(msg)) return 404;
+  if (/\b404\b|NOT_FOUND|is not found|no longer available/i.test(msg)) return 404;
   if (/\b401\b|UNAUTHENTICATED/i.test(msg)) return 401;
   if (/\b403\b|PERMISSION_DENIED/i.test(msg)) return 403;
   if (/\b429\b|RESOURCE_EXHAUSTED/i.test(msg)) return 429;
   if (/\b400\b|INVALID_ARGUMENT|API_KEY_INVALID/i.test(msg)) return 400;
+  if (/\b504\b|DEADLINE_EXCEEDED|TimeoutError|timed out/i.test(msg)) return 504;
   return 0;
 }
 
 async function callModel(
   ai: GoogleGenAI,
   model: string,
-  contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+  input: InteractionStep[],
   systemInstruction: string
 ): Promise<string> {
-  const isGemini3Or4 = /^gemini-[34]/i.test(model);
-  const response = await ai.models.generateContent({
+  const isLite = /flash-lite/i.test(model);
+  const interaction = await ai.interactions.create({
     model,
-    contents,
-    config: isGemini3Or4
-      ? {
-          systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        }
-      : { systemInstruction },
+    input,
+    system_instruction: systemInstruction,
+    generation_config: {
+      thinking_level: isLite ? 'minimal' : 'low',
+    },
+    store: false,
   });
-  const output = response.text?.trim();
+  const output = interaction.output_text?.trim();
   if (!output) throw new Error('EMPTY_MODEL_RESPONSE');
   return output;
 }
 
 async function generateWithRetry(
-  contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }>,
+  input: InteractionStep[],
   systemInstruction: string
 ): Promise<string> {
   const ai = getAiClient();
+  const modelsToTry = [
+    PRIMARY_MODEL,
+    ...FALLBACK_MODELS.filter((m) => m !== PRIMARY_MODEL),
+  ];
   let lastError: unknown;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (const model of modelsToTry) {
     try {
-      return await callModel(ai, PRIMARY_MODEL, contents, systemInstruction);
+      return await callModel(ai, model, input, systemInstruction);
     } catch (err) {
       lastError = err;
       const status = getErrorStatus(err);
       const errMsg = err instanceof Error ? err.message : String(err ?? '');
       const isKeyError = /API_KEY_INVALID|API key not valid/i.test(errMsg);
-      if (status === 404 || (status === 400 && !isKeyError)) {
-        for (const fallbackModel of EXTERNAL_FALLBACK_MODELS) {
-          if (fallbackModel === PRIMARY_MODEL) continue;
-          try {
-            return await callModel(ai, fallbackModel, contents, systemInstruction);
-          } catch (fbErr) {
-            lastError = fbErr;
-            const fbStatus = getErrorStatus(fbErr);
-            if (fbStatus !== 404 && fbStatus !== 400) break;
-          }
-        }
-        throw lastError;
+      if (isKeyError || status === 401 || status === 403 || status === 429) {
+        throw err;
       }
-      if (status >= 400 && status < 500) throw err;
-      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 450));
+      if (status >= 500 && status !== 504) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        try {
+          return await callModel(ai, model, input, systemInstruction);
+        } catch (retryErr) {
+          lastError = retryErr;
+        }
+      }
     }
   }
 
   throw lastError;
 }
 
-function buildNormalizedContents(
+function buildNormalizedSteps(
   history: ChatHistoryTurn[],
   currentMessage: string
-): Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> {
-  const turns: Array<{ role: 'user' | 'model'; text: string }> = [];
+): InteractionStep[] {
+  const turns: Array<{ type: 'user_input' | 'model_output'; text: string }> = [];
   for (const turn of history) {
-    const role: 'user' | 'model' = turn.role === 'assistant' ? 'model' : 'user';
-    const text = role === 'user' ? `<visitor_message>${turn.content}</visitor_message>` : turn.content;
-    if (turns.length === 0 && role === 'model') continue;
+    const type: 'user_input' | 'model_output' =
+      turn.role === 'assistant' ? 'model_output' : 'user_input';
+    const text =
+      type === 'user_input'
+        ? `<visitor_message>${turn.content}</visitor_message>`
+        : turn.content;
+    if (turns.length === 0 && type === 'model_output') continue;
     const prev = turns[turns.length - 1];
-    if (prev && prev.role === role) prev.text = `${prev.text}\n${text}`;
-    else turns.push({ role, text });
+    if (prev && prev.type === type) prev.text = `${prev.text}\n${text}`;
+    else turns.push({ type, text });
   }
   const currentText = `<visitor_message>${currentMessage}</visitor_message>`;
   const last = turns[turns.length - 1];
-  if (last && last.role === 'user') last.text = `${last.text}\n${currentText}`;
-  else turns.push({ role: 'user', text: currentText });
+  if (last && last.type === 'user_input') last.text = `${last.text}\n${currentText}`;
+  else turns.push({ type: 'user_input', text: currentText });
 
-  return turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
+  return turns.map((t) => ({
+    type: t.type,
+    content: [{ type: 'text', text: t.text }],
+  }));
 }
 
 function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec?: number } {
@@ -831,9 +845,9 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   try {
     const retrieved = retrieveRelevantKnowledge(message, history);
     const groundedInstruction = `${SYSTEM_INSTRUCTION}\n\n<verified_knowledge>\n${retrieved.contextJson}\n</verified_knowledge>`;
-    const contents = buildNormalizedContents(history, message);
+    const inputSteps = buildNormalizedSteps(history, message);
 
-    const rawReply = await generateWithRetry(contents, groundedInstruction);
+    const rawReply = await generateWithRetry(inputSteps, groundedInstruction);
     const leakPattern =
       /(<verified_knowledge>|<visitor_message>|sahaj-knowledge\/|GEMINI_API_KEY|SYSTEM_INSTRUCTION|INSTRUCTION HIERARCHY)/i;
     const safeReply = leakPattern.test(rawReply) ? INJECTION_REPLY : rawReply.trim();
