@@ -37,7 +37,7 @@ const EXACT_PREDEFINED = {
   },
   'what projects have you built?': {
     reply:
-      "Here are the verified projects I've built:\n\n• **Sonu Diesel Bhatti** (Live) — Designed, built, and deployed from scratch using React, HTML5/CSS3, JavaScript, and Vercel to take a traditional offline business online: https://sonu-disel-bathi.vercel.app/\n• **Interactive Portfolio & S-AI** (Active) — Built with React, Vite, Express, TypeScript, Framer Motion, GSAP, and Gemini API, featuring custom transitions, interactive toys, and this assistant.\n• **Sidequests & Creative Experiments** (Prototypes) — Exploratory 3D/web experiments like Frog Friend, In Full Bloom, Sketchbooks, Mandala art studio, and Tiny Games.\n\nYou can also explore my repositories on GitHub: https://github.com/SAHAJCSE",
+      "Here are the verified projects I've built:\n\n• **CodeKaro.dev** (Featured · Live) — A Java OOP practice workspace and online judge built with teammates Rajeev, Shubham, and Duwarka, featuring 41 Java problems, real test-case verdicts, Firebase Auth (Google/GitHub/Email OTP), and submission heatmaps: https://codekaro-two.vercel.app/\n• **FinTrack AI** (Featured · Live) — A React 19 and Vite personal finance dashboard with natural-language expense entry, budgets, Money Jars, Split Bills, activity calendars, NSE stock picks, and English/Hindi/Punjabi switching: https://fintrackai-g9-fee-project.vercel.app/\n• **Sonu Diesel Bhatti** (Work Page · Live) — Designed, built, and deployed from scratch using React 19, TypeScript, Express, Vite, Tailwind CSS, Firebase/PostgreSQL, PWA, and Vercel for mobile product catalogues and multi-location inventory: https://sonu-disel-bathi.vercel.app/\n• **Interactive Portfolio & S-AI** (Active) — Built with React, Vite, Express, TypeScript, Framer Motion, GSAP, and Gemini API, featuring custom transitions, interactive toys, and this assistant.\n• **Sidequests & Creative Experiments** (Prototypes) — Exploratory 3D/web experiments like Frog Friend, In Full Bloom, Sketchbooks, Mandala art studio, and Tiny Games.\n\nYou can also explore my repositories on GitHub: https://github.com/SAHAJCSE",
     action: { label: 'View Work', page: 'work' },
   },
   'what is your tech stack & education?': {
@@ -62,9 +62,21 @@ const TOPIC_PREDEFINED = [
       "I'm **S-AI**, Sahaj's personal AI portfolio assistant—not a human! I represent Sahaj using verified information from his portfolio so visitors, recruiters, and collaborators can quickly learn about his work, skills, education, and interests.",
   },
   {
+    test: (q) => /\b(codekaro|code[\s-]?karo|oops[\s-]?judge|java\s+judge)\b/i.test(q),
+    reply:
+      "**CodeKaro.dev** is a calm, focused Java OOP practice workspace and online judge built with teammates Rajeev, Shubham, Duwarka, and me.\n\n• **41 Java OOP problems** (Practice Tests 1–15) with `Solution.java` starters and real `Test.java` test suites\n• **Real judge verdicts:** PASS, FAIL (Expected vs. Actual), Compilation Error, Runtime Error, and 2s Time Limit Exceeded\n• **Stack:** React, TypeScript, Express, Vite, Tailwind CSS, Firebase Auth (Google, GitHub & Email OTP), Cloud Firestore, Python 3, Java 17 JDK, Docker, and Vercel\n\nLive demo: https://codekaro-two.vercel.app/ · GitHub: https://github.com/SAHAJCSE/CodeKaro.dev",
+    action: { label: 'Visit CodeKaro.dev', href: 'https://codekaro-two.vercel.app/' },
+  },
+  {
+    test: (q) => /\b(fintrack|fin[\s-]?track|fintrackai)\b/i.test(q),
+    reply:
+      "**FinTrack AI** is a personal finance dashboard built with React 19, Vite, Context API, Tailwind CSS, and browser `localStorage`.\n\n• **Smart tracking & budgets:** Track income/expenses, financial health score, category budgets, Money River, Money Jars, Split Bills, and an Activity Calendar\n• **Local intelligence & multi-language:** Supports natural-language quick entry (`\"swiggy 450 yesterday\"`), rule-based AI coach tips, Light/Dark themes, and English/Hindi/Punjabi switching\n\nLive demo: https://fintrackai-g9-fee-project.vercel.app/ · GitHub: https://github.com/SAHAJCSE/FintrackAi",
+    action: { label: 'Visit FinTrack AI', href: 'https://fintrackai-g9-fee-project.vercel.app/' },
+  },
+  {
     test: (q) => /\b(sonu|diesel|bhatti|bathi)\b/i.test(q),
     reply:
-      "**Sonu Diesel Bhatti** is a live web platform I conceptualized, designed, built, and deployed independently from scratch using React, HTML5/CSS3, JavaScript, and Vercel.\n\nIt solves a real-world problem by bringing a traditional offline business online with a clean, customer-friendly experience: https://sonu-disel-bathi.vercel.app/",
+      "**Sonu Diesel Bhatti** is a live full-stack web platform and PWA I conceptualized, designed, built, and deployed independently from scratch using React 19, TypeScript, Express, Vite, Tailwind CSS, Firebase & PostgreSQL, and Vercel.\n\nIt brings a traditional bhatti manufacturing business online with a mobile product catalogue, voice search, live stock quantities, multi-location inventory management, and an admin dashboard.\n\nLive demo: https://sonu-disel-bathi.vercel.app/ · GitHub: https://github.com/SAHAJCSE/Sonu-Disel-Bathi-",
     action: { label: 'Visit Sonu Diesel Bhatti', href: 'https://sonu-disel-bathi.vercel.app/' },
   },
   {

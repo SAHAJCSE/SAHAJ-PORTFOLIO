@@ -669,19 +669,29 @@ function SlideUpWordmarkLetter({ ch, idx, smoothProgress, reduced }) {
   const y = useTransform(smoothProgress, [start, end], [56, 0]);
   const opacity = useTransform(smoothProgress, [start, end], [0, 1]);
   const isFirstS = idx === 0 && ch === 'S';
+  const [hovered, setHovered] = useState(false);
 
   return (
     <motion.span
-      className={isFirstS ? 'wm-char wm-char-s' : 'wm-char'}
+      className="wm-char-slot"
       style={reduced ? undefined : { y, opacity }}
-      whileHover={{
-        y: -12,
-        rotate: idx % 2 === 0 ? -3 : 3,
-        transition: { type: 'spring', stiffness: 320, damping: 14 },
-      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      {isFirstS && <CrownOnS />}
-      {ch}
+      <motion.span
+        className={isFirstS ? 'wm-char wm-char-s' : 'wm-char'}
+        animate={
+          reduced
+            ? undefined
+            : hovered
+            ? { y: -12, rotate: idx % 2 === 0 ? -3 : 3 }
+            : { y: 0, rotate: 0 }
+        }
+        transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+      >
+        {isFirstS && <CrownOnS />}
+        {ch}
+      </motion.span>
     </motion.span>
   );
 }
@@ -760,62 +770,96 @@ export default function Footer({ currentPage, onNavigate, onPlayTicTacToe }) {
 
         <div id="contact" className="footer-connect footer-connect-bar">
           <div className="footer-connect-left">
+            <div className="footer-game-challenge">
+              <span className="footer-challenge-blink">Challenge Sahaj</span>
+              <motion.button
+                type="button"
+                className="sp-rect-play-btn footer-ttt-btn"
+                onClick={onPlayTicTacToe}
+                whileHover={{ y: -3, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+                aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
+              >
+                <span>Play Tic-Tac-Toe</span>
+                <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
+              </motion.button>
+            </div>
+
             <h3 className="footer-connect-heading">Let&apos;s connect</h3>
 
-            <ul className="footer-logo-series" aria-label="Social links">
-              {SOCIAL_LINKS.map((item, idx) => (
-                <React.Fragment key={item.id}>
-                  <motion.li
-                    className="footer-logo-node"
-                    style={{ '--node-idx': idx }}
-                    whileHover={{ y: -4, scale: 1.12 }}
-                    whileTap={{ scale: 0.94 }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+            <ul className="footer-logo-series footer-logo-square" aria-label="Social links">
+              {[
+                { item: SOCIAL_LINKS[0], pos: 'tl', delay: 0 },
+                { item: SOCIAL_LINKS[1], pos: 'tr', delay: 4 * 0.17 },
+                { item: SOCIAL_LINKS[2], pos: 'bl', delay: 12 * 0.17 },
+                { item: SOCIAL_LINKS[3], pos: 'br', delay: 8 * 0.17 },
+              ].map(({ item, pos, delay }) => (
+                <motion.li
+                  key={item.id}
+                  className={`footer-logo-node footer-sq-node--${pos}`}
+                  style={{ '--node-delay': `${delay.toFixed(2)}s` }}
+                  whileHover={{ y: -4, scale: 1.12 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+                >
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`footer-logo-btn footer-logo-btn--${item.id}`}
+                    aria-label={item.label}
+                    title={item.label}
                   >
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`footer-logo-btn footer-logo-btn--${item.id}`}
-                      aria-label={item.label}
-                      title={item.label}
-                    >
-                      <BrandIcon id={item.id} />
-                    </a>
-                  </motion.li>
-
-                  {idx < SOCIAL_LINKS.length - 1 && (
-                    <li className="footer-logo-connector" aria-hidden="true">
-                      {[0, 1, 2].map((dotIdx) => (
-                        <span
-                          key={dotIdx}
-                          className="footer-connect-dot"
-                          style={{
-                            '--dot-delay': `${(idx * 4 + dotIdx + 1) * 0.16}s`,
-                          }}
-                        />
-                      ))}
-                    </li>
-                  )}
-                </React.Fragment>
+                    <BrandIcon id={item.id} />
+                  </a>
+                </motion.li>
               ))}
-            </ul>
-          </div>
 
-          <div className="footer-game-challenge">
-            <span className="footer-challenge-blink">Challenge Sahaj</span>
-            <motion.button
-              type="button"
-              className="sp-rect-play-btn footer-ttt-btn"
-              onClick={onPlayTicTacToe}
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-              aria-label="Play Sahaj's hand-drawn Tic-Tac-Toe game"
-            >
-              <span>Play Tic-Tac-Toe</span>
-              <span className="sp-rect-play-arrow" aria-hidden="true">→</span>
-            </motion.button>
+              {/* Top horizontal connecting dots: Gmail -> GitHub */}
+              <li className="footer-logo-connector footer-sq-edge--top" aria-hidden="true">
+                {[1, 2, 3].map((step) => (
+                  <span
+                    key={step}
+                    className="footer-connect-dot"
+                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
+                  />
+                ))}
+              </li>
+
+              {/* Right vertical connecting dots: GitHub -> Instagram */}
+              <li className="footer-logo-connector footer-logo-connector--vert footer-sq-edge--right" aria-hidden="true">
+                {[5, 6, 7].map((step) => (
+                  <span
+                    key={step}
+                    className="footer-connect-dot"
+                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
+                  />
+                ))}
+              </li>
+
+              {/* Bottom horizontal connecting dots: Instagram -> LinkedIn */}
+              <li className="footer-logo-connector footer-sq-edge--bottom" aria-hidden="true">
+                {[11, 10, 9].map((step) => (
+                  <span
+                    key={step}
+                    className="footer-connect-dot"
+                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
+                  />
+                ))}
+              </li>
+
+              {/* Left vertical connecting dots: LinkedIn -> Gmail */}
+              <li className="footer-logo-connector footer-logo-connector--vert footer-sq-edge--left" aria-hidden="true">
+                {[15, 14, 13].map((step) => (
+                  <span
+                    key={step}
+                    className="footer-connect-dot"
+                    style={{ '--dot-delay': `${(step * 0.17).toFixed(2)}s` }}
+                  />
+                ))}
+              </li>
+            </ul>
           </div>
 
           <BuddhaJiFooter

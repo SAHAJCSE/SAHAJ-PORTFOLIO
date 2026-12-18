@@ -1,24 +1,85 @@
 {
-  "portfolioCuratedWorkNote": "The main Work case-study showcase on the portfolio is currently being updated with verified real-world write-ups; placeholder/mock case studies were intentionally removed. Visitors can also inspect active repositories and experiments on GitHub (https://github.com/SAHAJCSE).",
+  "portfolioCuratedWorkNote": "CodeKaro.dev (https://codekaro-two.vercel.app/), FinTrack AI (https://fintrackai-g9-fee-project.vercel.app/), and Sonu Diesel Bhatti (https://sonu-disel-bathi.vercel.app/, showcased on the Work page) are Sahaj's featured projects in the portfolio Work section. Visitors can also explore additional builds and repositories on GitHub (https://github.com/SAHAJCSE).",
   "projects": [
     {
-      "name": "Sonu Diesel Bhatti",
-      "description": "A live web platform built from scratch to bring an offline traditional business online with a clean, customer-friendly experience.",
-      "problemSolved": "Helped a real-world offline business transition online so everyday customers can discover and engage with the business digitally.",
+      "name": "CodeKaro.dev",
+      "description": "A calm, focused Java practice workspace and online coding judge built collaboratively by four Chitkara University students (Rajeev Ranjan, Shubham Thakur, Duwarka Gupta, and Sahaj) to master Object-Oriented Programming.",
+      "problemSolved": "Gives Java and OOP learners a distraction-free workspace to write Solution.java code, run real Java 11/17 test suites locally or via the web judge, and track submission heatmaps and streaks.",
       "technologies": [
         "React",
-        "HTML5 / CSS3",
-        "JavaScript",
+        "TypeScript",
+        "Express",
+        "Vite",
+        "Tailwind CSS",
+        "Motion",
+        "Firebase Auth (Google, GitHub, Email OTP)",
+        "Cloud Firestore",
+        "Nodemailer",
+        "Java 11/17 JDK",
+        "Python 3",
+        "Docker",
         "Vercel"
       ],
       "features": [
-        "Responsive customer-facing storefront and business information experience",
-        "Clean digital presentation tailored for everyday real-world customers",
-        "End-to-end deployment on Vercel"
+        "41 curated Java OOP problems from Practice Tests 1–15 with Solution.java starter templates, problem READMEs, and real Test.java judge suites",
+        "Real compiler & runtime verdicts: PASS, FAIL (Expected vs. Actual diff), Compilation Error, Runtime Error, and 2s Time Limit Exceeded",
+        "Interactive Practice IDE (Ctrl+Enter run tests), dashboard & submission heatmap, profile stats, Light/Dark themes, and Skyline visuals",
+        "Supports local Python/JDK web server (app.py) and CLI judge (judge.py), Java 17 Docker execution, and Vercel serverless hosting"
       ],
-      "githubUrl": "unknown",
+      "githubUrl": "https://github.com/SAHAJCSE/CodeKaro.dev",
+      "liveDemoUrl": "https://codekaro-two.vercel.app/",
+      "status": "Live / deployed web application (Featured Project 01 in Work)",
+      "sahajContribution": "Co-built CodeKaro.dev alongside Rajeev Ranjan, Shubham Thakur, and Duwarka Gupta across full-stack frontend/UI, Java practice platform features, and deployment."
+    },
+    {
+      "name": "FinTrack AI",
+      "description": "A personal finance dashboard built with React 19, Vite, Context API, Tailwind CSS, and browser localStorage that helps users record income and expenses, track budgets, and inspect spending patterns.",
+      "problemSolved": "Provides an accessible, responsive personal finance workspace with local smart expense commands, financial health scoring, and multi-language support without requiring bank credentials.",
+      "technologies": [
+        "React 19",
+        "JavaScript",
+        "Vite 6",
+        "Tailwind CSS",
+        "React Router",
+        "React Context API",
+        "CSS3",
+        "Browser localStorage",
+        "Vercel"
+      ],
+      "features": [
+        "Expense & income tracking with category budgets, financial health score, and browser localStorage persistence",
+        "Natural-language smart commands (e.g. 'swiggy 450 yesterday') and a built-in rule-based AI finance coach running locally in JS",
+        "Money River, Money Jars, Split Bills, Subscriptions, Activity Calendar, NSE stock suggestions, and simulated receipt scanner preview",
+        "English, Hindi, and Punjabi UI language switching plus Light and Dark theme toggle"
+      ],
+      "githubUrl": "https://github.com/SAHAJCSE/FintrackAi",
+      "liveDemoUrl": "https://fintrackai-g9-fee-project.vercel.app/",
+      "status": "Live / deployed frontend demonstration web application (Featured Project 02 in Work)",
+      "sahajContribution": "Built for the G9 FEE project with React, Vite, Context API, custom financial UI modules, i18n, and Vercel deployment."
+    },
+    {
+      "name": "Sonu Diesel Bhatti",
+      "description": "A live full-stack web platform and PWA built from scratch to digitize Sonu Diesel Bhatti’s traditional bhatti manufacturing operations into a centralized product catalogue and multi-location inventory system.",
+      "problemSolved": "Brought an offline bhatti & burner manufacturer online with a mobile-first catalogue, voice search, live stock quantities, multi-location inventory management, and an admin dashboard.",
+      "technologies": [
+        "React 19",
+        "TypeScript",
+        "Express",
+        "Vite 8",
+        "Tailwind CSS",
+        "Drizzle ORM / PostgreSQL",
+        "Firebase",
+        "PWA (vite-plugin-pwa)",
+        "Vercel"
+      ],
+      "features": [
+        "Mobile-first Product Catalogue with voice search, budget filtering, 12+ categories, featured sorting, favourites, and cart",
+        "Inventory Management with stock quantity badges across multiple business locations",
+        "Admin Dashboard for authorized administrators to manage products and records"
+      ],
+      "githubUrl": "https://github.com/SAHAJCSE/Sonu-Disel-Bathi-",
       "liveDemoUrl": "https://sonu-disel-bathi.vercel.app/",
-      "status": "Live / deployed web application",
+      "status": "Live / deployed web application (Work page showcase)",
       "sahajContribution": "Sole designer and developer — conceptualized, designed, built, and deployed the entire platform independently from scratch."
     },
     {
@@ -67,5 +128,5 @@
       "sahajContribution": "Personal creative explorations designed and prototyped by Sahaj."
     }
   ],
-  "missingProjectGuidance": "If a visitor asks about a specific project not listed in this file (for example a finance app, mobile app, or another repository not documented here), clearly state that details about that project are not currently in S-AI's verified portfolio records and invite them to check Sahaj's GitHub (https://github.com/SAHAJCSE) or reach out directly."
+  "missingProjectGuidance": "If a visitor asks about a specific project not listed in this file (for example an undocumented repository), clearly state that details about that project are not currently in S-AI's verified portfolio records and invite them to check Sahaj's GitHub (https://github.com/SAHAJCSE) or reach out directly."
 }

@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Pause, Play, ArrowRight } from 'lucide-react';
-import { ASSETS, WORK_ITEMS, SIDEQUEST_TILES } from '../data/portfolioData';
+import { ASSETS, WORK_ITEMS } from '../data/portfolioData';
 import DoodleWrapper from './DoodleWrapper';
 import ScrollBlurReveal from './ScrollBlurReveal';
 import WorkGrid from './WorkGrid';
-import HomeFeedbackSlider from './HomeFeedbackSlider';
 import DeveloperJourneySection from './DeveloperJourneySection';
 import GitHubActivitySection from './GitHubActivitySection';
 import CuteEyeGuy from './CuteEyeGuy';
@@ -580,65 +579,14 @@ export default function HomeHero({
           </DoodleWrapper>
         </ScrollBlurReveal>
 
-        <WorkGrid items={WORK_ITEMS.slice(0, 3)} scrollRevealAll={true} />
+        <WorkGrid items={WORK_ITEMS.filter((item) => !item.workPageOnly).slice(0, 2)} scrollRevealAll={true} />
       </section>
 
       {/* GitHub Activity Strip — Live Contributions */}
       <GitHubActivitySection />
 
-      {/* What Users Say — Single-Card Work-Style Slider + Live Add Your Thoughts */}
-      <HomeFeedbackSlider />
-
-      {/* Tools & AI Stack Marquee Strip — Right Above Sidequests */}
+      {/* Tools & AI Stack Marquee Strip */}
       <ToolMarqueeStrip />
-
-      {/* Little Showcase of Sidequests */}
-      <section className="home-sq-section" aria-label="Sidequests preview">
-        <ScrollBlurReveal className="home-sq-head" distance={56} endOffset={0.66}>
-          <div>
-            <p className="t-eyebrow">Experiments &amp; Play</p>
-            <h2 className="home-sq-heading">Sidequests</h2>
-          </div>
-
-          <DoodleWrapper
-            as="a"
-            href="/sidequests"
-            doodle="underline"
-            className="home-work-more"
-            onClick={(e) => {
-              e.preventDefault();
-              triggerNav(e, 'sidequests');
-            }}
-          >
-            <span>See all Sidequests</span>
-            <ArrowRight size={14} aria-hidden="true" />
-          </DoodleWrapper>
-        </ScrollBlurReveal>
-
-        <div className="home-sq-grid">
-          {SIDEQUEST_TILES.slice(0, 3).map((tile, idx) => (
-            <motion.button
-              key={tile.title}
-              type="button"
-              className="home-sq-card"
-              style={{
-                background: tile.bg,
-                color: tile.color || '#ffffff',
-              }}
-              onClick={(e) => triggerNav(e, 'sidequests')}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              whileHover={{ y: -6, rotate: idx % 2 === 0 ? -1.4 : 1.4, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <span className="home-sq-card-title">{tile.title}</span>
-              <span className="home-sq-card-sub">{tile.sub}</span>
-            </motion.button>
-          ))}
-        </div>
-      </section>
 
       {/* Quiet Editorial Mantra — Silent Mind & Peaceful Heart */}
       <section className="home-mantra-section" aria-label="Silent Mind — Peaceful Heart">

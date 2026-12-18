@@ -117,6 +117,14 @@ const TOPIC_KEYWORDS: Record<Exclude<KnowledgeTopic, 'personal'>, string[]> = {
     'built',
     'build',
     'portfolio',
+    'codekaro',
+    'code-karo',
+    'judge',
+    'oops',
+    'fintrack',
+    'fintrackai',
+    'budget',
+    'java',
     'sonu',
     'diesel',
     'bhatti',
@@ -300,6 +308,12 @@ function chooseSuggestedAction(
 
   if (/\b(github|repo|repository|open[\s-]?source|codebase)\b/.test(q)) {
     return { label: 'Open GitHub', href: 'https://github.com/SAHAJCSE' };
+  }
+  if (/\b(codekaro|code[\s-]?karo|oops[\s-]?judge)\b/.test(q)) {
+    return { label: 'Visit CodeKaro.dev', href: 'https://codekaro-two.vercel.app/' };
+  }
+  if (/\b(fintrack|fin[\s-]?track|fintrackai)\b/.test(q)) {
+    return { label: 'Visit FinTrack AI', href: 'https://fintrackai-g9-fee-project.vercel.app/' };
   }
   if (/\b(sonu|diesel|bhatti|bathi)\b/.test(q)) {
     return { label: 'Visit Sonu Diesel Bhatti', href: 'https://sonu-disel-bathi.vercel.app/' };

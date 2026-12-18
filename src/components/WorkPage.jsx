@@ -34,7 +34,7 @@ export default function WorkPage() {
   const [focusedCard, setFocusedCard] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [visitorFeedback, setVisitorFeedback] = useState(loadSavedFeedback);
-  const featuredWork = WORK_ITEMS.slice(0, 3);
+  const featuredWork = WORK_ITEMS;
 
   useEffect(() => {
     const sync = (e) => {

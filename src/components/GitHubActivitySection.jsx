@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const GITHUB_USERNAME = 'SAHAJCSE';
 const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USERNAME}`;
@@ -159,16 +159,18 @@ export default function GitHubActivitySection() {
         {/* Right vertical contribution strip + legend */}
         <div className="gh-activity-right">
           <div className="gh-bars-stage">
-            <div className="gh-tooltip-slot" aria-live="polite">
-              {hoveredBar && (
-                <span className="gh-tooltip-pill">{hoveredBar.label}</span>
-              )}
-            </div>
+            <span className="sr-only" aria-live="polite">
+              {hoveredBar ? hoveredBar.label : ''}
+            </span>
 
             {loading ? (
               <div className="gh-bars-row" aria-label="Loading GitHub contributions">
                 {Array.from({ length: BAR_COUNT }).map((_, i) => (
-                  <span key={i} className="gh-bar gh-bar-level-0 gh-bar-skeleton" />
+                  <div key={i} className="gh-bar-slot">
+                    <span className="gh-bar">
+                      <span className="gh-bar-fill gh-bar-level-0 gh-bar-skeleton" />
+                    </span>
+                  </div>
                 ))}
               </div>
             ) : error ? (
@@ -189,26 +191,55 @@ export default function GitHubActivitySection() {
                 aria-label={`Recent GitHub contributions for ${activity.username}`}
                 onMouseLeave={() => setActiveIdx(null)}
               >
-                {bars.map((bar, idx) => (
-                  <motion.button
-                    key={bar.date}
-                    type="button"
-                    role="listitem"
-                    className={`gh-bar gh-bar-level-${bar.level}${activeIdx === idx ? ' is-active' : ''}`}
-                    aria-label={bar.label}
-                    title={bar.label}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    onFocus={() => setActiveIdx(idx)}
-                    onBlur={() => setActiveIdx((cur) => (cur === idx ? null : cur))}
-                    initial={{ scaleY: 0.35, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{
-                      duration: 0.32,
-                      delay: Math.min(idx * 0.007, 0.4),
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  />
-                ))}
+                {bars.map((bar, idx) => {
+                  const isActive = activeIdx === idx;
+                  return (
+                    <div
+                      key={bar.date}
+                      role="listitem"
+                      className={`gh-bar-slot${isActive ? ' is-active' : ''}`}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                    >
+                      <AnimatePresence>
+                        {isActive && (
+                          <span className="gh-count-circle-anchor" aria-hidden="true">
+                            <motion.span
+                              className="gh-count-circle"
+                              initial={{ opacity: 0, y: 8, scale: 0.65 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 5, scale: 0.72 }}
+                              transition={{
+                                type: 'spring',
+                                stiffness: 460,
+                                damping: 26,
+                                mass: 0.6,
+                              }}
+                            >
+                              {bar.count}
+                            </motion.span>
+                          </span>
+                        )}
+                      </AnimatePresence>
+                      <motion.button
+                        type="button"
+                        className="gh-bar"
+                        aria-label={bar.label}
+                        onClick={() => setActiveIdx(idx)}
+                        onFocus={() => setActiveIdx(idx)}
+                        onBlur={() => setActiveIdx((cur) => (cur === idx ? null : cur))}
+                        initial={{ scaleY: 0.35, opacity: 0 }}
+                        animate={{ scaleY: 1, opacity: 1 }}
+                        transition={{
+                          duration: 0.32,
+                          delay: Math.min(idx * 0.007, 0.4),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
+                        <span className={`gh-bar-fill gh-bar-level-${bar.level}`} aria-hidden="true" />
+                      </motion.button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

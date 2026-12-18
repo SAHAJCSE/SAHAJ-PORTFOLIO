@@ -16,7 +16,7 @@ export interface SAiResponse {
 }
 
 const PRIMARY_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen';
-const EXTERNAL_FALLBACK_MODEL = 'gemini-2.5-flash';
+const EXTERNAL_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
 const INAPPROPRIATE_REPLY =
   "Excuse me, are you aware that I'm S-AI, Sahaj's professional portfolio assistant? I'm here to discuss his development journey, projects and professional interests.";
@@ -56,7 +56,9 @@ let cachedApiKey: string | null = null;
 function getAiClient(): GoogleGenAI {
   const apiKey = (
     process.env.GEMINI_API_KEY ||
+    process.env.gemini_api_key ||
     process.env.GOOGLE_API_KEY ||
+    process.env.GOOGLE_GEMINI_API_KEY ||
     process.env.API_KEY
   )?.trim();
   if (!apiKey) {
@@ -180,9 +182,22 @@ function buildNormalizedContents(
 }
 
 function getErrorStatus(err: unknown): number {
-  if (typeof err === 'object' && err !== null && 'status' in err) {
-    return Number((err as { status?: number }).status) || 0;
+  if (typeof err === 'object' && err !== null) {
+    if ('status' in err) {
+      const s = Number((err as { status?: number }).status);
+      if (s > 0) return s;
+    }
+    if ('code' in err) {
+      const c = Number((err as { code?: number }).code);
+      if (c > 0) return c;
+    }
   }
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  if (/\b404\b|NOT_FOUND|is not found|not supported for generateContent/i.test(msg)) return 404;
+  if (/\b401\b|UNAUTHENTICATED/i.test(msg)) return 401;
+  if (/\b403\b|PERMISSION_DENIED/i.test(msg)) return 403;
+  if (/\b429\b|RESOURCE_EXHAUSTED/i.test(msg)) return 429;
+  if (/\b400\b|INVALID_ARGUMENT|API_KEY_INVALID/i.test(msg)) return 400;
   return 0;
 }
 
@@ -227,10 +242,22 @@ async function generateWithRetry(
     } catch (err) {
       lastError = err;
       const status = getErrorStatus(err);
+      const errMsg = err instanceof Error ? err.message : String(err ?? '');
+      const isKeyError = /API_KEY_INVALID|API key not valid/i.test(errMsg);
 
-      // If primary model is unavailable (404) on an external host/key, retry once with standard 2.5 Flash
-      if (status === 404 && PRIMARY_MODEL !== EXTERNAL_FALLBACK_MODEL) {
-        return await callModel(ai, EXTERNAL_FALLBACK_MODEL, contents, systemInstruction);
+      // If primary model is unavailable (404/unsupported) on an external host/key, try fallback models
+      if (status === 404 || (status === 400 && !isKeyError)) {
+        for (const fallbackModel of EXTERNAL_FALLBACK_MODELS) {
+          if (fallbackModel === PRIMARY_MODEL) continue;
+          try {
+            return await callModel(ai, fallbackModel, contents, systemInstruction);
+          } catch (fbErr) {
+            lastError = fbErr;
+            const fbStatus = getErrorStatus(fbErr);
+            if (fbStatus !== 404 && fbStatus !== 400) break;
+          }
+        }
+        throw lastError;
       }
 
       // Do not retry other client errors (400/401/403/429)
